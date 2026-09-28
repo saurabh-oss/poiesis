@@ -305,3 +305,17 @@ button { transition: background-color 130ms ease-out, border-color 130ms ease-ou
 @media (prefers-reduced-motion: reduce) {
   .chart-draw, .chart-fade, .col-grow, .donut-seg, .bubble-in { animation: none; stroke-dasharray: none; }
 }
+
+/* ---- the executive board --------------------------------------------------------- */
+/* A figure that has just changed says so; a line that has just been said arrives. */
+@keyframes exec-moved { 0% { box-shadow: 0 0 0 0 rgba(2,101,220,.45); } 100% { box-shadow: 0 0 0 12px rgba(2,101,220,0); } }
+.exec-moved { animation: exec-moved 1.4s ease-out 2; }
+@keyframes exec-new { 0% { opacity: 0; transform: translateY(-8px); background-color: rgba(2,101,220,.12); }
+                      25% { opacity: 1; transform: none; } 100% { background-color: transparent; } }
+.exec-new { animation: exec-new 2.6s cubic-bezier(.2,.7,.3,1) both; }
+.exec-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* On a wall: the board alone, on its own ground, read from across a room. */
+.exec-wall { position: fixed; inset: 0; z-index: 60; overflow: auto; padding: 28px 32px; background: #fff; }
+.exec-board:fullscreen { overflow: auto; padding: 28px 32px; background: #fff; }
+.exec-board:fullscreen .exec-figure, .exec-wall .exec-figure { font-size: 34px; }
+@media (prefers-reduced-motion: reduce) { .exec-moved, .exec-new { animation: none; } }

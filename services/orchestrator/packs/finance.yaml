@@ -72,7 +72,11 @@ product:
     personas, roles and permissions, an Approvals inbox, an Audit trail, a Business rules
     catalogue, an Integrations screen with a connector outbox, notifications, and a Guide
     that explains the application to the people who use it (purchase to pay as a diagram,
-    who does what, how a record moves), so write no help page or user manual. It also
+    who does what, how a record moves), so write no help page or user manual; and a live
+    board, "Finance live", for the people who oversee the function (the position right now,
+    the work in flight, what needs attention, what people are doing, kept up to date as they
+    work), so write a story for a live or real-time view only when the brief asks for one
+    of its own, and then say what it shows and to whom. It also
     provides, ready to compose, whole dashboards (executive summary, spend analysis, budget
     control, accounts payable, purchase to pay, suppliers, controls, savings) with period
     picker, comparison with last year or the period before, filters by cost centre, category

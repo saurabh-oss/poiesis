@@ -24,7 +24,8 @@
  * which every application built with the finance pack serves.
  *
  *   Dashboards  dashboard(root, ctx, spec), blueprints.{executive, spend, budget, payables,
- *               procureToPay, suppliers, controls, savings}, widget types (WIDGETS)
+ *               procureToPay, suppliers, controls, savings, live}, widget types (WIDGETS)
+ *   Live        blueprints.live, liveboard(root, ctx, spec): the position now, kept up to date as people work
  *   Work        workbench(root, ctx, spec), worklists.{requisitions, approvals, ordering, receiving,
  *               invoices, paymentRuns, suppliers, contracts}, what people do (ACTIONS, TOOLS), advice
  *   Data        data(api): calendar, dimensions, kpis, breakdown, trend, budget, waterfall, aging,
@@ -271,6 +272,8 @@ const once = new WeakMap();
  *   await data.sendOrder(order.id)                     to the supplier, and into the ERP
  *   await data.approvals()                             what waits for my decision; data.decide(approvalId, true, "note")
  *   await data.worklist({ entity: "invoice" })         how many records are in each state
+ *   await data.pulse()                                 the position now, what needs attention, what waits for me
+ *   await data.activity({ since: cursor })             what people did, newest first
  *   await data.transition("invoice", id, "approve", { reason: "" })       a step of a record's lifecycle
  * calendar() and dimensions() are asked for once and remembered.
  */
@@ -312,6 +315,8 @@ export function data(api) {
     sendOrder: (orderId) => send(`purchase-orders/${encodeURIComponent(orderId)}/send`),
     approvals: (p) => get("approvals", p),
     worklist: (p) => get("worklist", p),
+    pulse: () => get("pulse"),
+    activity: (p) => get("activity", p),
     decide: (approvalId, approve, note) => api(`/platform/approvals/${encodeURIComponent(approvalId)}/${approve ? "approve" : "reject"}`, { method: "POST", body: { note: note || "" } }),
     transition: (entity, id, name, body) => api(`/platform/workflows/${encodeURIComponent(entity)}/${encodeURIComponent(id)}/${encodeURIComponent(name)}`, { method: "POST", body: body || {} }),
   };
@@ -1566,6 +1571,7 @@ const slug = (text) => String(text || "dashboard").toLowerCase().replace(/[^a-z0
  */
 export async function dashboard(root, ctx, spec = {}) {
   css();
+  if (spec.live) return liveboard(root, ctx, spec);          // a board that stays open and keeps itself up to date
   const { api } = ctx;
   const source = data(api);
   const me = ctx.enterprise && ctx.enterprise.me ? (typeof ctx.enterprise.me === "function" ? ctx.enterprise.me() : ctx.enterprise.me) : null;
@@ -1859,6 +1865,10 @@ export const blueprints = {
   /** Controls: what the rules found, what is held, what is to accrue. */
   controls: blueprint({ id: "controls", kpis: ["exceptions", "overdue", "po_coverage", "first_time_match", "high_risk", "expiring"],
     widgets: [{ type: "controls", span: 7 }, { type: "exceptions", span: 5, list: false }, { type: "accruals", span: 6 }, { type: "renewals", span: 6 }] }),
+  /** Live: what is happening right now, for the people who answer for it. It keeps itself up to date. */
+  live: blueprint({ id: "live", live: true,
+    widgets: [{ type: "trend", measure: "spend", span: 7, title: "Spend by month, against budget and last year" },
+      { type: "budget", by: "cost_center", span: 5, limit: 6 }] }),
   /** Savings: what procurement found and what has landed. */
   savings: blueprint({ id: "savings", filters: ["family", "spend_category_id", "supplier_id"],
     kpis: ["savings_identified", "savings_realised", "price_variance", "contracted_spend"],
@@ -2412,10 +2422,376 @@ export const worklists = {
     { key: "ended", label: "Ended", icon: "x", status: "expired,terminated" }] }),
 };
 
+/* ---------------------------------------------------------------- the live board */
+
+const clock = (value) => {
+  const d = value ? new Date(value) : new Date();
+  return Number.isNaN(d.getTime()) ? DASH : `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+};
+const LIVE_WORDS = { connecting: "Connecting…", live: "Live", reconnecting: "Reconnecting…", polling: "Checking every few seconds", paused: "Paused", stopped: "Stopped" };
+const LEVEL_TONE = { down: "down", warn: "warn", info: "info", ok: "ok" };
+
+/**
+ * Be told of what happens, as it happens. The shell keeps the connection where it can
+ * (ctx.enterprise.live); where it cannot, the changes are asked for every few seconds.
+ * Returns { stop() }. `handler(events, cursor)`; `opts.onState(state)`; `opts.alive()` ends it when false.
+ */
+export function listen(ctx, handler, opts = {}) {
+  const shell = ctx.enterprise && typeof ctx.enterprise.live === "function" ? ctx.enterprise.live : null;
+  if (shell) return shell(handler, opts);
+  let stopped = false;
+  let cursor = opts.since ?? null;
+  const tell = (state) => { if (opts.onState) opts.onState(state); };
+  const round = async () => {
+    if (stopped) return;
+    if (opts.alive && !opts.alive()) { stopped = true; tell("stopped"); return; }
+    try {
+      const found = await ctx.api(`/platform/changes${cursor === null ? "?limit=1" : `?since=${cursor}`}`);
+      const first = cursor === null;
+      cursor = found.cursor;
+      tell("polling");
+      if (!first && (found.events || []).length) handler(found.events, cursor);
+    } catch { tell("reconnecting"); }
+    if (!stopped) setTimeout(round, opts.every || 4000);
+  };
+  round();
+  return { stop() { stopped = true; tell("stopped"); } };
+}
+
+function tick(el, from, to, unit) {
+  const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still || typeof requestAnimationFrame !== "function") { el.textContent = format(to, unit, { compact: true }); return; }
+  const t0 = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / 700);
+    el.textContent = format(from + (to - from) * (1 - Math.pow(1 - p, 3)), unit, { compact: true });
+    if (p < 1 && el.isConnected) requestAnimationFrame(step); else el.textContent = format(to, unit, { compact: true });
+  };
+  requestAnimationFrame(step);
+}
+
+function liveTile(t, onOpen) {
+  const value = h("div", { class: "fin-live-value" });
+  const sub = h("div", { class: "fin-live-sub" });
+  const moved = h("div", { class: "fin-live-moved", "aria-live": "polite" });
+  const el = h("div", { class: "fin-live-tile", "data-key": t.key, title: t.about || null, tabindex: t.drill ? 0 : null, role: t.drill ? "button" : null,
+    onclick: t.drill ? () => onOpen(el.tile) : null,
+    onkeydown: t.drill ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(el.tile); } } : null },
+    h("div", { class: "fin-live-label" }, t.label), value, sub, moved);
+  let timer = null;
+  el.update = (next, first) => {
+    const before = el.tile ? num(el.tile.value) : null;
+    el.tile = next;
+    el.dataset.tone = next.tone || "";
+    el.classList.toggle("interactive", Boolean(next.drill));
+    const text = format(next.value, next.unit, { compact: true });
+    if (first || before === null || num(next.value) === null || value.dataset.shown === text) value.textContent = text;
+    else tick(value, before, num(next.value), next.unit);
+    value.dataset.shown = text;
+    sub.textContent = next.sub || "";
+    const after = num(next.value);
+    if (!first && before !== null && after !== null && before !== after) {
+      const by = after - before;
+      const better = next.good === "" ? null : (next.good === "up" ? by > 0 : by < 0);
+      moved.textContent = `${by > 0 ? "▲" : "▼"} ${next.unit === "pct" ? `${Math.abs(by).toFixed(1)} pts` : format(Math.abs(by), next.unit, { compact: true })} at ${clock().slice(0, 5)}`;
+      moved.className = `fin-live-moved on ${better === null ? "" : better ? "fin-good-text" : "fin-bad-text"}`;
+      el.classList.remove("changed");
+      void el.offsetWidth;
+      el.classList.add("changed");
+      clearTimeout(timer);
+      timer = setTimeout(() => { moved.className = "fin-live-moved"; }, 45000);
+    }
+  };
+  el.update(t, true);
+  return el;
+}
+
+const STAGE_GROUP = { requisition: "Requests", purchase_order: "Orders", invoice: "Invoices", payment_run: "Payments" };
+
+function livePipeline(stages, onOpen) {
+  const cells = {};
+  const el = h("div", { class: "fin-flight" });
+  el.update = (list, first) => {
+    const groups = [...new Set(list.map((s) => s.entity))];
+    if (first || Object.keys(cells).length !== list.length) {
+      for (const k of Object.keys(cells)) delete cells[k];
+      put(el, groups.map((g) => h("div", { class: "fin-flight-group", style: { "--stages": list.filter((s) => s.entity === g).length } },
+        h("div", { class: "fin-flight-name" }, STAGE_GROUP[g] || words(g)),
+        h("div", { class: "fin-flight-row" }, list.filter((s) => s.entity === g).map((s) => {
+          const count = h("b", {});
+          const value = h("span", { class: "faint" });
+          cells[s.key] = h("button", { type: "button", class: "fin-stage", "data-stage": s.key, onclick: () => onOpen(cells[s.key].stage) },
+            count, h("span", { class: "fin-stage-label" }, s.label), value);
+          cells[s.key].countEl = count; cells[s.key].valueEl = value;
+          return cells[s.key];
+        })))));
+    }
+    for (const s of list) {
+      const cell = cells[s.key];
+      if (!cell) continue;
+      const was = cell.stage ? cell.stage.count : null;
+      cell.stage = s;
+      cell.countEl.textContent = number(s.count);
+      cell.valueEl.textContent = num(s.value) ? money(s.value, { compact: true }) : " ";
+      cell.classList.toggle("empty", !s.count);
+      if (!first && was !== null && was !== s.count) {
+        cell.classList.remove("changed"); void cell.offsetWidth; cell.classList.add("changed");
+        cell.dataset.moved = s.count > was ? "up" : "down";
+      }
+    }
+  };
+  el.update(stages, true);
+  return el;
+}
+
+function liveAttention(items, onOpen, kept = {}) {
+  if (!(items || []).length) return nothing("Nothing needs attention", "No rule has flagged anything, and nothing has waited too long.");
+  // The worst first, and the first few: a list that runs on is a list nobody reads.
+  const few = 5;
+  const shown = kept.all ? items : items.slice(0, few);
+  const alert = (a) => h(a.drill ? "button" : "div", { type: a.drill ? "button" : null,
+    class: `fin-alert fin-alert-${LEVEL_TONE[a.level] || "info"}${a.drill ? " interactive" : ""}`, "data-alert": a.key, onclick: a.drill ? () => onOpen(a) : null },
+  h("span", { class: "fin-alert-icon" }, ui.icon(a.level === "info" ? "info" : "alert", { size: 16 })),
+  h("span", { class: "fin-alert-text" }, h("strong", {}, a.title), a.detail ? h("span", {}, a.detail) : null),
+  a.rule ? h("span", { class: "fin-rule mono" }, a.rule) : null);
+  return h("div", { class: "fin-attention" }, shown.map(alert),
+    items.length > few ? h("button", { type: "button", class: "ghost sm fin-attention-more",
+      onclick: () => { kept.all = !kept.all; if (kept.again) kept.again(); } }, kept.all ? "Show the first five" : `Show all ${items.length}`) : null);
+}
+
+function feedLine(e, onOpen) {
+  const to = e.to_label ? h("span", { class: `fin-feed-to fin-feed-${e.tone || "info"}` }, e.to_label) : null;
+  return h("button", { type: "button", class: `fin-feed-line fin-feed-is-${e.tone || "info"}`, "data-event": e.id, title: e.text || null, onclick: () => onOpen(e) },
+    h("time", { class: "mono" }, clock(e.at).slice(0, 5)),
+    ui.avatar(e.actor || "System", { size: "sm" }),
+    h("span", { class: "fin-feed-text" },
+      h("span", {}, h("b", {}, e.actor || "System"), " ", h("span", { class: "fin-feed-verb" }, String(e.headline || "").toLowerCase()), " ",
+        e.reference ? h("strong", { class: "mono" }, e.reference) : h("span", {}, String(e.what || "").toLowerCase())),
+      h("span", { class: "faint" }, [e.title || e.supplier, num(e.amount) !== null ? money(e.amount, { compact: true }) : null, e.cost_center, e.note ? `“${e.note}”` : null]
+        .filter(Boolean).join(" · "))),
+    to);
+}
+
+/**
+ * What is happening in finance right now, for the people who answer for it. It stays open and
+ * keeps itself up to date: nobody reloads it.
+ *
+ *   await fin.dashboard(root, ctx, fin.blueprints.live());            // or fin.liveboard(root, ctx, spec)
+ *   await fin.dashboard(root, ctx, fin.blueprints.live({
+ *     title: "Procurement, right now",
+ *     tiles: ["awaiting", "commitments", "overdue", "held"],          // which figures, in this order; left out, all of them
+ *     sections: ["flight", "attention", "feed", "decisions"],         // which parts; left out, all of them
+ *     widgets: [{ type: "trend", measure: "spend", span: 7 }],        // dashboard widgets under them, kept up to date too
+ *   }));
+ *
+ * Figures: awaiting, commitments, payables, overdue, held, due_week, budget. A figure that changes ticks
+ * to its new value and says by how much and when. Returns { refresh(), stop(), state() }.
+ */
+export async function liveboard(root, ctx, spec = {}) {
+  css();
+  const source = data(ctx.api);
+  root.replaceChildren(ui.skeleton());
+  let cal, first, feed;
+  try {
+    [cal, first, feed] = await Promise.all([source.calendar(), source.pulse(), source.activity({ limit: 25 })]);
+  } catch (err) {
+    const text = said(err);
+    root.replaceChildren(/\b(403|may not|permission)\b/i.test(text) ? nothing("Not for your role", "Your role does not include these records.")
+      : ui.notice(`The live board could not be loaded: ${text}`, "down"));
+    return { refresh() {}, stop() {}, state: () => "stopped" };
+  }
+  configure({ currency: cal.currency, fiscalStartMonth: cal.fiscal_year_start_month });
+  const want = (name) => !spec.sections || spec.sections.includes(name);
+  const helpers = ctx.enterprise || {};
+  const me = helpers.me ? (typeof helpers.me === "function" ? helpers.me() : helpers.me) : null;
+  let state = "connecting", paused = false, pulse = first, cursor = Math.max(first.cursor || 0, feed.cursor || 0), seen = new Set((feed.events || []).map((e) => e.id));
+  let stale = false, drawnAt = 0, busy = false, again = false;
+
+  const env = {
+    data: source, ctx, api: ctx.api, spec, calendar: cal, dimensions: {}, me,
+    can: typeof helpers.can === "function" ? (permission) => helpers.can(permission) : () => true,
+    get scope() { return { period: "fy_to_date", compare: "prior_year" }; },
+    get compare() { return COMPARE_WORDS.prior_year; },
+    record: (entity) => (row) => recordDrawer(entity, row, env),
+    drill(title, question) {
+      if (!question || !question.entity) return null;
+      return drill({ title, subtitle: "As of now", load: () => source.documents({ dated: false, ...question }), drawer: (row) => recordDrawer(question.entity, row, env) });
+    },
+    openSupplier(id) {
+      return id === null || id === undefined ? null : ui.drawer({ title: "Supplier", icon: "building",
+        content: () => source.scorecard(id, { period: "fy_to_date" }).then((card) => scorecard(card, {})) });
+    },
+    reload: () => refresh(),
+  };
+  const openFigure = (t) => env.drill(t.label, t.drill);
+  const openStage = (s) => env.drill(s.label, { entity: s.entity, status: s.status, dated: false });
+  const openAlert = (a) => env.drill(a.title, a.drill);
+  const openEvent = async (e) => {
+    if (!e.reference) return;
+    try {
+      const found = await source.documents({ entity: e.entity, dated: false, where: `reference:${e.reference}`, limit: 1 });
+      if (found.rows[0]) ui.drawer(recordDrawer(e.entity, found.rows[0], env));
+    } catch (err) { ui.toast(said(err), "down"); }
+  };
+
+  // ---- the head
+  const dot = h("span", { class: "fin-live-dot" });
+  const word = h("b", {}, LIVE_WORDS.connecting);
+  const asOf = h("span", { class: "faint mono fin-live-clock" });
+  const pause = ui.iconButton("clock", { label: "Pause the updates", onclick: () => {
+    paused = !paused;
+    pause.classList.toggle("on", paused);
+    pause.setAttribute("aria-label", paused ? "Resume the updates" : "Pause the updates");
+    pause.dataset.tip = paused ? "Resume the updates" : "Pause the updates";
+    paint();
+    if (!paused) refresh(true);
+  } });
+  const wall = ui.iconButton("monitor", { label: "Show on a wall screen", onclick: () => {
+    if (document.fullscreenElement) document.exitFullscreen(); else if (board.requestFullscreen) board.requestFullscreen().catch(() => board.classList.toggle("fin-wall"));
+    else board.classList.toggle("fin-wall");
+  } });
+  const who = [pulse.who && pulse.who.name, ((pulse.who && pulse.who.roles) || []).join(", ")].filter(Boolean).join(" · ");
+  const head = h("div", { class: "fin-live-head" },
+    h("span", { class: "fin-live-state", role: "status" }, dot, word),
+    h("span", { class: "fin-live-title" }, h("strong", {}, spec.title || "Finance, right now"), h("span", { class: "faint" }, [pulse.fiscal_year, who].filter(Boolean).join(" · "))),
+    h("span", { class: "fin-bar-right" }, asOf, ui.iconButton("refresh", { label: "Refresh now", onclick: () => refresh(true) }), pause, wall));
+  function paint() {
+    const shown = paused ? "paused" : state;
+    board.dataset.state = shown;
+    word.textContent = LIVE_WORDS[shown] || words(shown);
+    asOf.textContent = `as of ${clock(pulse.as_of)}`;
+  }
+
+  // ---- the parts
+  const chosen = (spec.tiles && spec.tiles.length ? spec.tiles.map((k) => pulse.tiles.find((t) => t.key === k)).filter(Boolean) : pulse.tiles);
+  const tiles = Object.fromEntries(chosen.map((t) => [t.key, liveTile(t, openFigure)]));
+  const flight = livePipeline(pulse.pipeline || [], openStage);
+  const attention = h("div", {});
+  const feedEl = h("div", { class: "fin-feed", "aria-live": "polite" });
+  const feedCount = h("span", { class: "count-pill" }, "0");
+  const decisions = h("div", {});
+  const today = h("div", { class: "fin-day" });
+  let quietFeed = true;
+  const kept = {};
+
+  function paintFeed(events, fresh) {
+    if (quietFeed && events.length) { feedEl.replaceChildren(); quietFeed = false; }
+    for (const e of [...events].reverse()) {
+      const line = feedLine(e, openEvent);
+      if (fresh) line.classList.add("new");
+      feedEl.prepend(line);
+    }
+    while (feedEl.children.length > (spec.feed || 30)) feedEl.lastElementChild.remove();
+    if (quietFeed) put(feedEl, nothing("Nothing has happened yet today", "What people do appears here as they do it."));
+    feedCount.textContent = number(feedEl.querySelectorAll(".fin-feed-line").length);
+  }
+
+  function paintRest(start) {
+    kept.again = () => put(attention, liveAttention(pulse.attention || [], openAlert, kept));
+    kept.again();
+    const rows = pulse.decisions || [];
+    put(decisions, rows.length ? h("div", { class: "fin-decisions" }, rows.map((r) => h("div", { class: `fin-decision${r.overdue ? " overdue" : ""}`, "data-approval": r.approval_id },
+      h("button", { type: "button", class: "fin-decision-text", onclick: () => ui.drawer(recordDrawer(r.entity, r, env, { panel: { approvals: false } })) },
+        h("span", {}, h("strong", { class: "mono" }, r.reference || DASH), " ", r.title || r.supplier_name || ""),
+        h("span", { class: "faint" }, [`asked by ${r.requested_by || "someone"}`, r.cost_center_name, `waiting ${r.waiting}`].filter(Boolean).join(" · "))),
+      h("span", { class: "mono fin-decision-amount" }, money(r.amount, { compact: true })),
+      h("span", { class: "fin-row-actions" },
+        h("button", { type: "button", class: "sm", "data-action": "approve", onclick: () => settle(r, true) }, ui.icon("check"), h("span", {}, "Approve")),
+        h("button", { type: "button", class: "sm secondary", "data-action": "reject", onclick: () => settle(r, false) }, ui.icon("x"), h("span", {}, "Reject"))))))
+      : nothing("Nothing waits for your decision", pulse.tiles.some((t) => t.key === "awaiting" && t.count) ? "What is waiting is with its own approvers." : "Nothing is waiting for anyone."));
+    const d = pulse.day || {};
+    put(today, [["Raised", d.raised], ["Approved", d.approved], ["Rejected", d.rejected], ["Received", d.received], ["Matched", d.matched], ["Held", d.held], ["Paid", d.paid], ["People at work", d.people]]
+      .map(([label_, n]) => h("div", { class: `fin-day-cell${n ? "" : " fin-day-none"}` }, h("b", {}, number(n || 0)), h("span", {}, label_))));
+    if (!start) for (const t of pulse.tiles) if (tiles[t.key]) tiles[t.key].update(t, false);
+    if (!start) flight.update(pulse.pipeline || [], false);
+    paint();
+  }
+
+  async function settle(row, yes) {
+    try {
+      const out = await decide(row, env, yes);
+      if (!out) return;
+      ui.toast(out.text, out.tone);
+      await refresh(true);
+    } catch (err) { ui.toast(said(err), "down"); }
+  }
+
+  // ---- the dashboard's own widgets, kept up to date with the rest
+  const extras = (spec.widgets || []).map((w, i) => ({ ...w, id: w.id || `${w.type}-${i}` }));
+  const extraEls = extras.map((w) => {
+    const kind = w.type === "custom" ? w : WIDGETS[w.type];
+    if (!kind || typeof kind.load !== "function" || typeof kind.draw !== "function") return null;
+    const title = w.title || (typeof kind.title === "function" ? kind.title(w, env) : kind.title) || words(w.type);
+    const body = h("div", { class: "fin-widget-body" }, ui.skeleton("rows"));
+    const span = Math.max(3, Math.min(12, Number(w.span || kind.span || 6)));
+    const el = h("section", { class: `panel fin-widget fin-span-${span}`, "data-widget": w.id, style: { gridColumn: `span ${span}` } },
+      h("div", { class: "section-head" }, h("h2", {}, ui.icon(w.icon || kind.icon || ui.guessIcon(title)), title)), body);
+    el.load = () => Promise.resolve().then(() => kind.load(env, w)).then((r) => put(body, kind.draw(r, env, w)))
+      .catch((err) => put(body, ui.notice(`This could not be loaded: ${said(err)}`, "down")));
+    return el;
+  }).filter(Boolean);
+  const drawExtras = () => { drawnAt = Date.now(); stale = false; return Promise.all(extraEls.map((el) => el.load())); };
+
+  const panel = (title, icon, span, body, right) => h("section", { class: `panel fin-widget fin-span-${span}`, "data-part": slug(title), style: { gridColumn: `span ${span}` } },
+    h("div", { class: "section-head" }, h("h2", {}, ui.icon(icon), title), right || null), h("div", { class: "fin-widget-body" }, body));
+  const board = h("div", { class: "fin-live-board", "data-state": "connecting" }, head,
+    h("div", { class: "fin-live-tiles" }, Object.values(tiles)),
+    h("div", { class: "fin-grid" },
+      want("flight") && (pulse.pipeline || []).length ? panel("Work in flight", "activity", 12, flight) : null,
+      want("attention") ? panel("Needs attention", "alert", 5, attention, h("span", { class: "count-pill" }, number((pulse.attention || []).length))) : null,
+      want("feed") ? panel("Happening now", "bolt", 7, feedEl, feedCount) : null,
+      want("decisions") ? panel("Waiting for your decision", "shield", 7, decisions) : null,
+      want("today") ? panel("Today", "calendar", 5, today) : null,
+      extraEls));
+  put(root, board);
+  paintFeed(feed.events || [], false);
+  paintRest(true);
+  drawExtras();
+
+  // ---- keeping it up to date
+  const alive = () => board.isConnected;
+  async function refresh(now) {
+    if (!alive() || (paused && !now)) return;
+    if (busy) { again = true; return; }
+    busy = true;
+    try {
+      const [next, more] = await Promise.all([source.pulse(), source.activity({ since: cursor })]);
+      pulse = next;
+      cursor = Math.max(cursor, next.cursor || 0, more.cursor || 0);
+      const fresh = (more.events || []).filter((e) => !seen.has(e.id));
+      fresh.forEach((e) => seen.add(e.id));
+      if (fresh.length) paintFeed(fresh, true);
+      if (fresh.length) stale = true;
+      paintRest(false);
+      if (extraEls.length && (now || (stale && Date.now() - drawnAt > 20000))) drawExtras();
+    } catch (err) {
+      state = "reconnecting";
+      paint();
+    } finally {
+      busy = false;
+      if (again) { again = false; setTimeout(() => refresh(), 300); }
+    }
+  }
+  let soon = null;
+  const heard = () => { clearTimeout(soon); soon = setTimeout(() => refresh(), 500); };
+  const line = listen(ctx, heard, { since: cursor, alive, onState: (s) => { state = s; if (alive()) paint(); } });
+  // What depends on the clock (overdue, how long something has waited) moves without anything happening.
+  const minute = setInterval(() => { if (!alive()) { stop(); return; } refresh(); }, spec.every || 60000);
+  function stop() {
+    clearInterval(minute);
+    clearTimeout(soon);
+    line.stop();
+    window.removeEventListener("hashchange", left);
+  }
+  function left() { setTimeout(() => { if (!alive()) stop(); }, 50); }
+  window.addEventListener("hashchange", left);
+  return { refresh: () => refresh(true), stop, state: () => (paused ? "paused" : state), env };
+}
+
 const fin = {
   configure, num, money, percent, number, days, format, words, date, variance, calendar, query, data, status, delta, varianceBadge,
   kpis, kpi, gauge, trend, budgetBars, waterfall, pareto, treemap, donut, aging, funnel, pivot, cycleTimes, matchStatus, approvalChain, lifecycle,
   controlList, renewalList, scorecard, exportCsv, columnsFor, documents, drill, periodPicker, filterBar, dashboard, blueprints, WIDGETS,
-  workbench, worklists, advice, ACTIONS, TOOLS,
+  workbench, worklists, advice, ACTIONS, TOOLS, liveboard, listen,
 };
 export default fin;

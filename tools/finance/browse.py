@@ -80,6 +80,16 @@ class Session:
             i = BAD_TEXT.search(text).start()
             where = text[max(0, i - 80): i + 40].replace("\n", " | ")
         expect(f"{self.where}: nothing reads null, NaN or undefined", not bad, f"{bad} near: {where}")
+        # The shell gives a button a sheen which the button clips. One that sets everything aside
+        # (all: unset) no longer clips it, and the sheen lies over whatever is beside it: said only when found.
+        loose = self.page.evaluate("""() => [...new Set([...document.querySelectorAll('button')].filter((b) => {
+            const after = getComputedStyle(b, '::after');
+            if (!after.content || after.content === 'none' || after.position !== 'absolute') return false;
+            const own = getComputedStyle(b);
+            return own.position === 'static' || (own.overflow !== 'hidden' && own.overflow !== 'clip' && after.transform !== 'none');
+        }).map((b) => 'button.' + String(b.className).split(' ').join('.')))]""")
+        if loose:
+            expect(f"{self.where}: no button's sheen lies outside the button", False, str(loose))
 
     def widgets_ok(self, least: int) -> None:
         state = self.page.evaluate("""() => [...document.querySelectorAll('.fin-widget')].map((w) => ({

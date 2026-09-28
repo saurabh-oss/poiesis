@@ -195,7 +195,65 @@ export type PlaneBoard = {
   columns: { id: string; name: string; group: string; color: string | null; cards: PlaneCard[] }[];
 };
 
+export type Tone = "good" | "notice" | "bad" | "info";
+export type BoardDepartment = {
+  key: string; title: string; library: string | null;
+  ideas: number; in_flight: number; waiting: number; released: number; live: number;
+};
+export type BoardTile = {
+  key: string; label: string; value: number | null; unit: "count" | "score" | "hours";
+  hint: string; tone: Tone; change?: number | null; spark?: number[];
+};
+export type BoardLine = { at: string; agent: string; stage: string; level: string; message: string };
+export type StoryCounts = { planned?: number; built?: number; green?: number };
+export type BoardRun = {
+  id: string; title: string; department: string | null; status: string; stage: string; stage_label: string;
+  stage_index: number; stages: number; percent: number; since: string; updated_at: string;
+  waiting_since: string | null; line: BoardLine | null; stories: StoryCounts | null; score: number | null; url: string | null;
+};
+export type BoardDecision = {
+  run_id: string; title: string; department: string | null; kind: string; stage: string; stage_label: string;
+  about: string; question: string; opened_at: string; hours: number; waited: string; score: number | null;
+  url: string | null; tone: Tone;
+};
+export type BoardAttention = { key: string; tone: Tone; run_id: string; title: string; what: string; detail: string; at: string };
+export type BoardApplication = {
+  run_id: string; title: string; department: string | null; status: string; url: string; version: string | null;
+  score: number | null; partial: boolean; released_at: string | null; released: boolean; run_status: string;
+  stories: StoryCounts | null; started_at: string | null; updated_at: string | null;
+};
+export type BoardEvent = {
+  id: string; at: string; run_id: string; title: string; department: string | null; agent: string; stage: string;
+  kind: string; tone: Tone; headline: string;
+};
+/** A run's line as /ws/portfolio sends it: whose run, which department, and what it means. */
+export type PortfolioLine = {
+  id?: string; at?: string; run_id: string; title: string; department: string | null; agent: string; stage: string;
+  level: string; message: string; milestone: { kind: string; tone: Tone; headline: string } | null;
+};
+export type ExecutiveBoard = {
+  as_of: string; department: string; title: string; days: number;
+  departments: BoardDepartment[]; tiles: BoardTile[];
+  stream: { key: string; label: string; runs: { id: string; title: string; status: string }[] }[];
+  in_flight: BoardRun[]; decisions: BoardDecision[]; attention: BoardAttention[]; applications: BoardApplication[];
+  delivery: {
+    weeks: { start: string; label: string; started: number; released: number; score: number | null }[];
+    bucket_days: number; released: number; previous_released: number; score: number | null; previous_score: number | null;
+    threshold: number | null; lead_time_hours: number | null; started: number; failed: number;
+  };
+  effort: {
+    model_seconds: number; calls: number; tokens: number; profile: string; billed: boolean;
+    by_run: { run_id: string; title: string; seconds: number; calls: number }[];
+  };
+  feed: BoardEvent[];
+  engine: { active: string[]; queued: string[]; limit: number };
+};
+
 export const api = {
+  executive: (department: string, days: number) =>
+    json<ExecutiveBoard>(`/api/executive?department=${encodeURIComponent(department)}&days=${days}`),
+  setDepartment: (id: string, department: string) =>
+    json<{ id: string; department: string }>(`/api/runs/${id}/department`, { method: "PUT", body: JSON.stringify({ department }) }),
   enterprise: () => json<EnterpriseCatalogue>("/api/enterprise/connectors"),
   runDomain: (id: string) => json<DomainLayer>(`/api/enterprise/runs/${id}/domain`),
   planeOverview: () => json<{ enabled: boolean; url: string; syncing: boolean; ideas: PlaneIdea[] }>("/api/plane"),
@@ -252,6 +310,11 @@ export const api = {
     return res.json();
   },
 };
+
+/** Every run's lines, for a board that watches all of them. */
+export function portfolioSocket() {
+  return new WebSocket(`${API.replace(/^http/, "ws")}/ws/portfolio`);
+}
 
 export function socketFor(id: string) {
   const url = API.replace(/^http/, "ws");

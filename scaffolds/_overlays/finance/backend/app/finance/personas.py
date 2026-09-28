@@ -46,7 +46,9 @@ PEOPLE: dict[str, dict[str, str]] = {
     "admin": {"username": "alex", "full_name": "Alex Moreau", "title": "Platform owner", "team": "IT"},
 }
 
-_OVERSIGHT = ["audit:read", "rules:read", "integrations:read", "users:read"]
+# What those who oversee the function hold beside reading everything: the trail, the rules, and the
+# live board ("finance:live", frontend/finance.screens.js).
+_OVERSIGHT = ["audit:read", "rules:read", "integrations:read", "users:read", "finance:live"]
 
 GRANTS: dict[str, list[str]] = {
     "requester": ["*:read", "requisition:create", "requisition:update", "requisition:submit", "requisition:revise",

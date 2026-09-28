@@ -81,6 +81,9 @@ DASHBOARDS: dict[str, tuple[str, str, tuple[str, ...], dict[str, int]]] = {
     "controls": ("Controls", "shield", ("invoice", "purchase_order"), {
         "control": 2, "audit": 2, "compliance": 2, "duplicate": 2, "maverick": 2, "segregation": 2, "split": 1}),
     "savings": ("Savings", "sparkles", ("savings_initiative",), {"saving": 3, "cost avoidance": 3, "baseline": 1}),
+    "live": ("Finance live", "activity", ("invoice", "purchase_order", "requisition"), {
+        "live": 4, "real time": 4, "real-time": 4, "realtime": 4, "as it happens": 3, "right now": 3, "up to the minute": 3,
+        "wall screen": 3, "control room": 2, "cxo": 2, "pulse": 2}),
 }
 
 # What says a screen is read, and what says it is worked on.

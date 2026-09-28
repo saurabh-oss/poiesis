@@ -468,7 +468,8 @@ async function start() {
   const own = screens.filter((s) => !s.platform);
   const platform = screens.filter((s) => s.platform);
   // The platform's screens under their own headings: what governs the work, and the guide to it.
-  const groups = [...new Set(platform.map((s) => s.group || "Governance"))].sort((a, b) => (a === "Help") - (b === "Help"));
+  const order = (g) => ({ Insight: 0, Governance: 1, Help: 9 }[g] ?? 5);
+  const groups = [...new Set(platform.map((s) => s.group || "Governance"))].sort((a, b) => order(a) - order(b));
   nav.replaceChildren(
     h("div", { class: "nav-label" }, "Workspace"),
     ...own.map(link),

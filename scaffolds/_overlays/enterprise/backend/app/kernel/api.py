@@ -18,16 +18,21 @@
     GET  /api/platform/users
     GET  /api/platform/guide                            what the application is for, who does what, how a record moves
     GET  /api/platform/guide.md                         the same as a document, with its diagrams
+    GET  /api/platform/changes?since=                   what happened since, that I may see; and where to ask from next
+    GET  /api/platform/stream?since=                    the same as it happens (server-sent events)
 """
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
+import json
 import os
 from collections import Counter
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import PlainTextResponse
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
@@ -50,6 +55,13 @@ def _libraries() -> list[str]:
     return sorted(name for name, problem in LIBRARIES.items() if not problem)
 
 
+def _shell() -> list[str]:
+    """The modules of the frontend in which a department library says what screens it brings
+    (`SHELL = "finance.screens.js"` in its guide.py)."""
+    from . import guide
+    return [str(module.SHELL) for _, module in guide._libraries() if getattr(module, "SHELL", "")]
+
+
 @router.get("/profile")
 def profile() -> dict[str, Any]:
     from .. import connectors
@@ -60,7 +72,7 @@ def profile() -> dict[str, Any]:
         "check_persona": p.check_persona(), "roles": p.roles,
         "workflows": [w.name for w in wf.iter_workflows()], "rules": len(rule_registry.RULES),
         "connectors": {c["name"]: c["mode"] for c in connectors.catalogue()},
-        "libraries": _libraries(),
+        "libraries": _libraries(), "shell": _shell(),
         "errors": {k: v for k, v in {"policy": p.error, **DOMAIN_ERROR,
                                      "configuration": "; ".join(rule_registry.PROBLEMS)}.items() if v},
     }
@@ -365,3 +377,109 @@ def guide_document() -> PlainTextResponse:
     """The guide as a document (Markdown, its diagrams in Mermaid): docs/USER-GUIDE.md."""
     from . import guide as written
     return PlainTextResponse(written.markdown(written.build(None)), media_type="text/markdown; charset=utf-8")
+
+
+# --------------------------------------------------------------------------- what is happening
+
+# What a screen that stays open is told: every move, approval, creation and refusal, as it is
+# recorded. It is the audit trail read forwards, so nothing is said here that is not kept there,
+# and a person is told only of records they may read.
+QUIET = ("sign_in", "sign_out")
+
+
+def _may_see(event: AuditEvent, actor: Any) -> bool:
+    if can("audit:read", actor):
+        return True
+    if event.action in QUIET or not event.entity or event.entity.startswith("sys_"):
+        return False
+    return can(f"{event.entity}:read", actor)
+
+
+def latest_change(db: Session) -> int:
+    return int(db.query(func.max(AuditEvent.id)).scalar() or 0)
+
+
+def changes_since(db: Session, actor: Any, since: int | None, limit: int = 100) -> dict[str, Any]:
+    """The events after `since` this person may see, oldest first, and the point to ask from next.
+    Without `since`: the last few, to start a feed with."""
+    limit = max(1, min(int(limit), 500))
+    if since is None:
+        rows = db.query(AuditEvent).order_by(AuditEvent.id.desc()).limit(limit * 3).all()[::-1]
+        cursor = rows[-1].id if rows else 0
+        seen = [r for r in rows if _may_see(r, actor)][-limit:]
+    else:
+        rows = db.query(AuditEvent).filter(AuditEvent.id > int(since)).order_by(AuditEvent.id).limit(limit * 3).all()
+        cursor = rows[-1].id if rows else int(since)
+        seen = [r for r in rows if _may_see(r, actor)][:limit]
+    return {"cursor": cursor, "events": [{k: v for k, v in _audit_out(r).items() if k != "changes"}
+                                         | {"to": (r.changes or {}).get("status", [None, None])[-1]
+                                            if isinstance(r.changes, dict) and isinstance((r.changes or {}).get("status"), list) else None}
+                                         for r in seen]}
+
+
+@router.get("/changes")
+def changes(since: int | None = None, limit: int = 100, db: Session = Depends(get_session)) -> dict[str, Any]:
+    return changes_since(db, current(), since, limit)
+
+
+def _changes_now(actor: Any, since: int | None) -> dict[str, Any]:
+    from ..db import _sessionmaker
+    with _sessionmaker()() as db:
+        if since is None:
+            return {"cursor": latest_change(db), "events": []}
+        return changes_since(db, actor, since, 200)
+
+
+def _json(value: Any) -> str:
+    return json.dumps(value, default=lambda v: v.isoformat() if hasattr(v, "isoformat") else str(v))
+
+
+@router.get("/stream")
+async def stream(request: Request, since: int | None = None) -> StreamingResponse:
+    """What happens, as it happens, for a screen that stays open (text/event-stream).
+
+        event: hello    data: {"cursor": 412}                     once, on connecting
+        event: change   data: {"cursor": 415, "events": [...]}    when something a person may see happened
+        : keep-alive                                                every quarter of a minute otherwise
+
+    It ends by itself after STREAM_MINUTES (10); the screen connects again from its cursor. A
+    screen that cannot keep a connection open asks /api/platform/changes?since= instead."""
+    actor = current()
+    every = max(0.5, float(os.getenv("STREAM_SECONDS", "1.5") or 1.5))
+    until = max(1.0, float(os.getenv("STREAM_MINUTES", "10") or 10)) * 60
+
+    async def events():
+        first = await run_in_threadpool(_changes_now, actor, since)
+        cursor = first["cursor"]
+        yield f"retry: 3000\nevent: hello\ndata: {_json({'cursor': cursor})}\n\n"
+        if first["events"]:
+            yield f"id: {cursor}\nevent: change\ndata: {_json(first)}\n\n"
+        if getattr(actor, "kind", "") == "service":
+            # A check is not a person watching: it is told where things stand, and no more. A check
+            # that calls every GET would otherwise wait here until the stream ended by itself.
+            yield f"event: again\ndata: {_json({'cursor': cursor})}\n\n"
+            return
+        quiet = spent = 0.0
+        while spent < until:
+            await asyncio.sleep(every)
+            spent += every
+            if await request.is_disconnected():
+                return
+            try:
+                found = await run_in_threadpool(_changes_now, actor, cursor)
+            except Exception:  # noqa: BLE001 — the database was away for a moment; the next round asks again
+                continue
+            moved = found["cursor"] != cursor
+            cursor = found["cursor"]
+            if found["events"]:
+                quiet = 0.0
+                yield f"id: {cursor}\nevent: change\ndata: {_json(found)}\n\n"
+            else:
+                quiet += every
+                if quiet >= 15 or moved:
+                    quiet = 0.0
+                    yield ": keep-alive\n\n"
+        yield f"event: again\ndata: {_json({'cursor': cursor})}\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"})

@@ -4,6 +4,10 @@ are already written, tested and read-only. Compose them; do not rebuild them.
 FIRST DECIDE WHICH KIND OF SCREEN THE STORY IS:
   - people READ figures on it (a dashboard, an overview, a report, an analysis)  -> `fin.dashboard`, part 1
   - people WORK on it (a queue, an inbox, a list to approve, order, receive, match or pay from; "my requests")  -> `fin.workbench`, part 2
+  - people WATCH it (live, real time, "right now", a wall screen, what is happening)  -> `fin.dashboard(root, ctx, fin.blueprints.live({...}))`:
+    options `title`, `tiles: ["awaiting", "commitments", "payables", "overdue", "held", "due_week", "budget"]`,
+    `sections: ["flight", "attention", "feed", "decisions", "today"]`, `widgets: [...]`. It keeps itself up to date:
+    write NO setInterval, NO polling, NO WebSocket and NO router for it.
 Either way the whole screen file is an import, a title and ONE call. A screen written that way needs no router,
 no table, no form and no fetch of its own, and it passes the browser check.
 
@@ -19,7 +23,7 @@ no table, no form and no fetch of its own, and it passes the browser check.
                     { type: "budget", by: "cost_center", span: 6 } ],
        }));                                                        // ctx is what render() received
 
-   Blueprints: executive, spend, budget, payables, procureToPay, suppliers, controls, savings. Each takes
+   Blueprints: executive, spend, budget, payables, procureToPay, suppliers, controls, savings, live. Each takes
    `add: [widgets]` and `remove: ["pivot"]` instead of a whole `widgets` list.
    Widget types: kpis, trend, breakdown (chart: bars | donut | treemap | pareto), budget, waterfall, aging,
    funnel, pivot (rows, columns), cycle, exceptions, accruals, renewals, controls, documents (entity),

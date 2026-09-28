@@ -31,6 +31,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/" className="nav-link rounded px-3 py-1.5 text-graphite hover:bg-mist hover:text-ink">
                 Runs
               </Link>
+              <Link href="/executive" className="nav-link rounded px-3 py-1.5 text-graphite hover:bg-mist hover:text-ink">
+                Executive
+              </Link>
               <Link href="/apps" className="nav-link rounded px-3 py-1.5 text-graphite hover:bg-mist hover:text-ink">
                 Apps
               </Link>

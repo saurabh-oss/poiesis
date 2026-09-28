@@ -50,9 +50,11 @@ scaffolds/_overlays/finance/
     demo.py                        the demonstration data
     starter.py                     the business logic an application starts with
     guide.py                       what the library tells the people who use the application
+    live.py                        the position now, what needs attention, what people are doing
     screens.py                     which of the library's screens a story is nearest to
   backend/app/connectors/erp.py    the ERP connector
-  frontend/finance.js, finance.css the dashboard kit and the work screens
+  frontend/finance.js, finance.css the dashboard kit, the work screens and the live board
+  frontend/finance.screens.js      the screens the library brings to every application: Finance live
   frontend/screens/example_finance.js    the worked examples the Developer is shown: a screen people
   frontend/screens/example_worklist.js   read figures on, and a screen people work on
   tests/test_finance_library.py    every rule on both sides of its thresholds (85 tests with test_rules.py)
@@ -219,6 +221,8 @@ entities it has. A figure that needs a table the application lacks is empty
 | `GET exceptions`, `accruals`, `renewals`, `controls` | The worklists of the function |
 | `GET suppliers/{id}/scorecard` | One supplier: spend, delivery, risk by factor, contracts |
 | `GET documents` | The rows behind any number, with the names of what they refer to; `?mine=true` for the ones I raised, buy or own |
+| `GET pulse` | The position now: the figures of this moment, the work in flight, what needs attention, what waits for my decision, what happened today |
+| `GET activity` | What people did, newest first, in the words of the business; `?since=` a cursor gives what happened after it |
 | `GET worklist` | How many of an entity's records are in each state, and their value: what a work screen's tabs count |
 | `GET approvals` | What waits for my decision, oldest first by when it was raised, each with its record and whether I may decide it (`?mine=false`: for anyone's) |
 | `POST requisitions` | A draft requisition with its reference and its requester |
@@ -294,6 +298,50 @@ text stays the size it was written at; rows rearrange by the width of their cont
 same component works in a widget, a drawer and on a phone. Everything is built on the
 scaffold's Spectrum tokens and follows the light and dark themes. Nothing is ever written as
 "null", "NaN" or "undefined": a figure that is not there is a dash.
+
+## The live board
+
+(This is the board inside an application, for the people who run the function. What Poiesis is
+building for the department is the control room's [executive board](EXECUTIVE.md).)
+
+A dashboard answers "how did the quarter go". The live board answers "what needs me today", for
+the people who answer for the function, and it keeps itself up to date: nobody reloads it. In
+the browser test a request raised by one person is on another person's board two seconds later.
+
+Every application of the pack has it as **Finance live**, under Insight, for whoever oversees
+the function (the CFO, the finance director, the controller, heads of department, procurement's
+manager, audit; or anyone given `finance:live`). A story can describe one of its own:
+
+```js
+await fin.dashboard(root, ctx, fin.blueprints.live({
+  title: "Procurement, right now",
+  tiles: ["awaiting", "commitments", "overdue", "held"],
+  sections: ["flight", "attention", "feed", "decisions"],
+  widgets: [{ type: "trend", measure: "spend", span: 7 }],
+}));
+```
+
+| Part | What it shows | From |
+|---|---|---|
+| The figures | Waiting for a decision (and the oldest), committed and not yet invoiced, owed to suppliers, overdue, invoices held, to pay this week, budget used and the forecast. A figure that changes moves to its new value and says by how much and when | `GET /api/finance/pulse` |
+| Work in flight | How many records, and what value, at each stage from a request being written to a payment run in progress | the same |
+| Needs attention | What the rules flagged and what has waited too long, the worst first, each with its rule: cost centres above the year's budget, approvals past their time, invoices more than sixty days overdue or held too long, possible duplicates, split requests, contracts to decide on, the largest request waiting | the same |
+| Happening now | What people do as they do it, in the words of the business: who, what, to which record, its value, where it left it | `GET /api/finance/activity` |
+| Waiting for your decision | What waits for the person looking, with Approve and Reject where they are | `pulse`, and the approval itself |
+| Today | Raised, approved, rejected, received, matched, held, paid, and how many people are at work | `pulse` |
+| Below | Any dashboard widget, kept up to date with the rest | the insight API |
+
+Every figure opens the records behind it, and every line of what is happening opens its record.
+It can be paused, and shown on a wall screen. It says how it is connected: live, reconnecting, or
+asking every few seconds ([ENTERPRISE.md](ENTERPRISE.md#what-happens-as-it-happens)).
+
+Nothing is counted apart from the records. Every figure is read from the documents and the audit
+trail at the moment it is asked for, so the board cannot disagree with the screens; it asks again
+when something happens, and once a minute for what moves with the clock (what is overdue, how
+long something has waited).
+
+`python tools/finance/activity.py http://localhost:8118` puts people to work for a few minutes,
+through the application's own API and as the person whose job each step is, for a board to show.
 
 ## The work screens
 
@@ -443,11 +491,11 @@ Set `APPS_<SETTING>` in the platform's `.env`; it reaches each deployed applicat
 ## Verification
 
 ```
-docker compose exec orchestrator python -m app.selftest_finance      79 checks, no model calls (docker compose run --rm --no-deps -T orchestrator … leaves a run in flight alone)
+docker compose exec orchestrator python -m app.selftest_finance      80 checks, no model calls (docker compose run --rm --no-deps -T orchestrator … leaves a run in flight alone)
 ```
 covers the overlay's manifest, the standard-entity merge, the demonstration data (loaded as
 SQL), the starting domain under the domain stage's own check, the contracts a Developer is
-shown, the library's screen for a story and its standing in for one that fails, the insight API, the operations and the guide as the people of the function (82 checks of their
+shown, the library's screen for a story and its standing in for one that fails, the insight API, the operations, the guide and the live board's figures as the people of the function (91 checks of their
 own, among them a purchase from the request to the ERP), every `GET` answering without an error
 in applications with all, some and none of the entities, and the library's 85 rule tests.
 
@@ -473,7 +521,11 @@ is: a requester raises and submits a request, the budget holder approves it (and
 with a reason), the buyer is refused an order to a suspended supplier and raises it with an
 approved one, sends it to the ERP, goods in receives it, accounts payable matches an invoice and
 proposes a payment run; it also opens a screen described loosely, the way a model described
-one, and checks it is read for what was meant (84 checks).
+one, and checks it is read for what was meant (85 checks). `browse_live.py` keeps the live board
+open as the CFO while a requester works through the API: the request must be on the board within
+seconds without the board being reloaded, the figures must move and say by how much, a decision
+made on the board must leave her list, a paused board must wait and then catch up, and a board
+that cannot keep a connection must ask instead (16 checks).
 
 ## What the first application taught
 

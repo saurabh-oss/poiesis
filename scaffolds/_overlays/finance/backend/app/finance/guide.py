@@ -18,7 +18,10 @@ from typing import Any
 from . import money
 from . import rules as fin
 
-from .screens import USES  # noqa: F401 — how a screen says which of the library's screens it is
+# Where the library says what screens it brings to every application that has it (frontend/).
+SHELL = "finance.screens.js"
+
+from .screens import USES  # noqa: E402,F401 — how a screen says which of the library's screens it is
 
 # step: (key, title, what happens, the record, the moves that are the step, the library screens that
 #        serve it, the rules that decide it, how it is done, what it leaves behind)
@@ -97,6 +100,7 @@ BOARDS: dict[str, str] = {
     "suppliers": "Supplier concentration, risk, delivery and the contracts coming up.",
     "controls": "What the rules found: duplicates, splits, invoices with no order, unapproved suppliers.",
     "savings": "What procurement found and what has landed.",
+    "live": "What is happening right now: the figures of this moment, the work in flight, what needs attention.",
 }
 WORKLISTS: dict[str, str] = {
     "requisitions": "Raise a requisition, submit it and follow it to the order.",

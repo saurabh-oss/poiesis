@@ -59,6 +59,20 @@ async def emit(
     await redis().publish(channel(run_id), json.dumps(payload, default=str))
 
 
+async def subscribe_all() -> AsyncIterator[dict[str, Any]]:
+    """Every run's lines, for a board that watches all of them."""
+    pubsub = redis().pubsub()
+    await pubsub.psubscribe(channel("*"))
+    try:
+        async for raw in pubsub.listen():
+            if raw["type"] != "pmessage":
+                continue
+            yield json.loads(raw["data"])
+    finally:
+        await pubsub.punsubscribe(channel("*"))
+        await pubsub.aclose()
+
+
 async def subscribe(run_id: str) -> AsyncIterator[dict[str, Any]]:
     pubsub = redis().pubsub()
     await pubsub.subscribe(channel(run_id))

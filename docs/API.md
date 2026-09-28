@@ -119,6 +119,17 @@ See `PLANE.md`.
 | GET | `/api/knowledge/runs/{id}/graph` | What one run added to the graph |
 | POST / GET | `/api/knowledge/reindex` | Embed every component into the vector index (background) / its progress |
 
+## The executive board
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/api/executive?department=all&days=30` | The board for a department (or all of them) over a period: figures, the value stream, decisions waited for, ideas in flight, what happened, what needs attention, delivery, model time, applications |
+| GET | `/api/executive/departments` | The departments known here: the libraries' own, the general ones, the pack's |
+| PUT | `/api/runs/{id}/department` | `{"department": "finance"}`: say whose idea a run is |
+| WS | `/ws/portfolio` | Every run's lines as they are said, each with its run's title, its department and what it means |
+
+See [EXECUTIVE.md](EXECUTIVE.md).
+
 ## Observability
 
 | Method | Path | What it does |

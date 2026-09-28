@@ -206,6 +206,7 @@ comes (at most 8 attempts, within a day), and runs any `@every(minutes=…)` job
 | GET | `/api/platform/rules` | the rule catalogue, workflows, roles, permissions, test results |
 | GET · POST | `/api/platform/integrations` · `/events` · `/{connector}/objects` · `/events/{id}/retry` · `/{connector}/test` | connectors and the outbox |
 | GET | `/api/platform/users` | people and their roles |
+| GET | `/api/platform/changes?since=` · `/stream?since=` | what happened since, that I may see, and where to ask from next; and the same as it happens (server-sent events) |
 | GET | `/api/platform/guide` · `/guide.md` | the application's own guide, for the Guide screen; and as a document with its diagrams |
 
 The kernel's own tables (`sys_user`, `sys_audit`, `sys_approval`, `sys_sla_clock`,
@@ -266,7 +267,33 @@ own files, from `POST /api/runs/{id}/deploy?refresh=true`.
 Story screens receive `enterprise` in `render()`: `me`, `can(permission)`,
 `workflow.panel(table, id, {onChange})` (state, SLA clock, the transitions this person may take,
 with the rule that stops the ones they may not, approvals and history), `workflow.actions`,
-`workflow.badge`, and `audit.history`.
+`workflow.badge`, `audit.history`, and `live(handler, opts)`.
+
+### What happens, as it happens
+
+A screen that stays open is told of every move, approval, creation and refusal as it is
+recorded. It is the audit trail read forwards: nothing is said that is not kept there, and a
+person is told only of records they may read.
+
+```js
+const line = enterprise.live((events, cursor) => refresh(), {
+  alive: () => root.isConnected,            // it ends when the screen is left
+  onState: (state) => show(state),          // connecting | live | reconnecting | polling | stopped
+});
+```
+
+The shell keeps a connection to `/api/platform/stream` (one fetch, read as it arrives, with the
+person's token), connects again from its cursor when the connection ends, and asks
+`/api/platform/changes?since=` every few seconds where a connection cannot be kept open (a proxy
+that buffers, a browser that cannot). The server looks at the trail every `STREAM_SECONDS` (1.5),
+says it is still there every quarter of a minute, and ends a stream after `STREAM_MINUTES` (10)
+so that none is held for ever. The platform's own checks, which call every `GET`, are told where
+things stand and no more: for the service token the stream ends at once. Nothing is pushed by the code that makes a change: a change is
+told because it was recorded, so a move made by a job, an import or another service is told too.
+
+A department library can bring screens of its own to every application that has it: it names a
+module of the frontend in its `guide.py` (`SHELL = "finance.screens.js"`), the profile lists it,
+and the shell shows what its `screens({ can, me })` returns under their own heading.
 
 ## The domain stage
 
@@ -338,6 +365,7 @@ one that writes a governed status column.
 | Variable | Default | |
 |---|---|---|
 | `APP_SECRET` | derived from the database URL | signs session tokens; set per deployment by Poiesis |
+| `STREAM_SECONDS`, `STREAM_MINUTES` | `1.5`, `10` | How often a stream looks for what happened, and how long one lasts before it is asked for again |
 | `AUTH_REQUIRED` | on | off serves the API without sign-in (not recommended) |
 | `AUTH_PERSONAS` | on | one-click demonstration personas |
 | `AUTH_ADMIN_PASSWORD` | — | administrators' first password |

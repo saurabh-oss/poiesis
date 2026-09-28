@@ -28,7 +28,7 @@ docker run --rm -v "$PWD:/work" -w /work -e PYTHONPATH=backend python:3.12-slim 
    && python -m pytest -q --noconftest tests/test_finance_library.py tests/test_rules.py"
 ```
 `finance_app_check.py` signs in as the people of the function and checks the figures against
-the rows, and take a purchase from the request to the ERP (77 checks); `finance_sparse_check.py`
+the rows, and take a purchase from the request to the ERP (91 checks); `finance_sparse_check.py`
 calls every `GET` bare, as the platform's
 smoke check does. The platform's self-test runs both: `python -m app.selftest_finance`.
 
@@ -54,12 +54,25 @@ dashboard, and matches a held invoice. It fails on a console error, a failed cal
 is empty, failed or spilling, or any text reading "null", "NaN" or "undefined". A screenshot
 of each page is left in `out/shots`.
 
+`browse_live.py`, also against a fresh deployment, keeps the live board open as the CFO while a
+requester works through the API, and fails unless the board shows it within seconds without
+being reloaded.
+
 `browse_work.py` opens every worklist at the same three widths, then takes one purchase through
 the application, each step as the person whose job it is: nadia raises a request (told who
 approves it and what it leaves of the budget) and submits it; tom approves it and rejects
 another; daniel is refused an order to a suspended supplier, raises it with an approved one and
 sends it to the ERP; nadia receives it; kofi matches an invoice and proposes a payment run. It
 changes records, which is why it wants a fresh deployment.
+
+## Put people to work
+
+```
+python tools/finance/activity.py http://localhost:8130 --minutes 3
+```
+A requester asks, approvers decide, a buyer orders and sends, goods arrive, accounts payable
+matches: each step through the application's own API as the person whose job it is. Open
+"Finance live" as Sofia and watch. Never on an application people rely on.
 
 On Git Bash for Windows, prefix the `docker run` commands with `MSYS_NO_PATHCONV=1` and use
 `$(pwd -W)` for `$PWD`.

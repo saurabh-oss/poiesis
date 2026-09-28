@@ -33,6 +33,11 @@ const PATHS: Record<string, ReactNode> = {
   users: <><circle cx="9" cy="8" r="3.2" /><path d="M3 20c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3" /><path d="M16 5a3 3 0 0 1 0 6M18 14.8c1.8.7 2.8 2.4 3 5.2" /></>,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   down: <path d="M12 5v14M6 13l6 6 6-6" />,
+  monitor: <><rect x="3" y="4.5" width="18" height="12" rx="1.5" /><path d="M8.5 20h7M12 16.5V20" /></>,
+  play: <path d="M8 5.5v13l10-6.5z" />,
+  refresh: <><path d="M20 12a8 8 0 1 1-2.6-5.9" /><path d="M20 4.5v4.2h-4.2" /></>,
+  trend: <><path d="M3.5 17 9 11.5l3.5 3.5 8-8" /><path d="M15.5 7h5v5" /></>,
+  decide: <><path d="M12 3.5v17" /><path d="M5 7h14" /><path d="m5 7-2.5 6a3 3 0 0 0 5 0z" /><path d="m19 7-2.5 6a3 3 0 0 0 5 0z" /><path d="M8.5 20.5h7" /></>,
   dot: <circle cx="12" cy="12" r="3" />,
 };
 

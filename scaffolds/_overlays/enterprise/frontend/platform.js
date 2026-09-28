@@ -21,6 +21,7 @@
  *     workflow.actions(entity, id, opts) just the transition buttons, for a row or a card
  *     workflow.badge(entity, state)      the state as a badge with its label
  *     audit.history(entity, id)          the record's audit timeline
+ *     live(handler, opts)                be told of what happens as it happens; returns { stop() }
  */
 import * as ui from "./ui.js";
 
@@ -72,7 +73,105 @@ export async function boot(context) {
     return null;
   }
   chrome();
+  await libraries();
   return me;
+}
+
+/* ---------------------------------------------------------------- what a department library brings */
+
+let brought = [];
+
+/** The screens each department library brings for this person (the profile names the module that says). */
+async function libraries() {
+  brought = [];
+  for (const file of profile.shell || []) {
+    if (!/^[a-z0-9_.-]+\.js$/i.test(file)) continue;
+    try {
+      const library = await import(`./${file}`);
+      const found = typeof library.screens === "function" ? await library.screens({ api, me, can, profile }) : [];
+      for (const s of found || []) if (s && s.id && s.module && typeof s.module.render === "function") brought.push(s);
+    } catch (err) {
+      console.warn(`${file} did not load: ${(err && err.message) || err}`);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- what happens, as it happens */
+
+/**
+ * Be told of what happens while a screen stays open: enterprise.live((events, cursor) => …, opts).
+ * It keeps a connection to /api/platform/stream, connects again when it ends, and asks
+ * /api/platform/changes every few seconds where a connection cannot be kept.
+ *   opts.since     the point to be told from (a cursor); left out, from now
+ *   opts.onState   ("connecting" | "live" | "reconnecting" | "polling" | "stopped") => …
+ *   opts.alive     () => false ends it (the screen was left)
+ * Returns { stop(), state() }.
+ */
+function live(handler, opts = {}) {
+  let cursor = opts.since ?? null;
+  let stopped = false, state = "connecting", failures = 0, open = null;
+  const tell = (next) => { if (state !== next) { state = next; if (opts.onState) opts.onState(next); } };
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const gone = () => stopped || (opts.alive && !opts.alive());
+  const heard = (found) => {
+    if (found.cursor !== undefined && found.cursor !== null) cursor = found.cursor;
+    if ((found.events || []).length) { try { handler(found.events, cursor); } catch (err) { console.error(err); } }
+  };
+  async function connected() {
+    open = new AbortController();
+    const response = await fetch(`/api/platform/stream${cursor === null ? "" : `?since=${cursor}`}`,
+      { headers: { Authorization: `Bearer ${token()}`, Accept: "text/event-stream" }, signal: open.signal, cache: "no-store" });
+    if (!response.ok || !response.body) throw new Error(`stream ${response.status}`);
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) return;
+      if (gone()) { open.abort(); return; }
+      tell("live");
+      failures = 0;
+      buffer += decoder.decode(value, { stream: true }).replace(/\r/g, "");
+      for (let cut = buffer.indexOf("\n\n"); cut >= 0; cut = buffer.indexOf("\n\n")) {
+        const block = buffer.slice(0, cut);
+        buffer = buffer.slice(cut + 2);
+        let kind = "message", body = "";
+        for (const line of block.split("\n")) {
+          if (line.startsWith("event:")) kind = line.slice(6).trim();
+          else if (line.startsWith("data:")) body += line.slice(5).trim();
+        }
+        if (!body) continue;
+        let found = null;
+        try { found = JSON.parse(body); } catch { found = null; }
+        if (!found) continue;
+        if (kind === "hello" || kind === "again") { if (cursor === null || kind === "again") cursor = found.cursor; } else if (kind === "change") heard(found);
+      }
+    }
+  }
+  async function asking() {
+    tell("polling");
+    for (let round = 0; round < 15 && !gone(); round += 1) {
+      try {
+        const found = await api(`/platform/changes${cursor === null ? "?limit=1" : `?since=${cursor}`}`);
+        if (cursor === null) cursor = found.cursor; else heard(found);
+      } catch { /* away for a moment */ }
+      await wait(opts.every || 4000);
+    }
+    failures = 0;            // then a connection is tried again
+  }
+  (async () => {
+    while (!gone()) {
+      try {
+        await connected();
+      } catch (err) {
+        failures += 1;
+      }
+      if (gone()) break;
+      if (failures >= 2) await asking(); else { tell("reconnecting"); await wait(600 + failures * 1500); }
+    }
+    tell("stopped");
+  })();
+  return { stop() { stopped = true; if (open) open.abort(); tell("stopped"); }, state: () => state };
 }
 
 /* ---------------------------------------------------------------- permissions */
@@ -359,6 +458,7 @@ export function helpers() {
     me, can, mayOpen,
     workflow: { panel: workflowPanel, actions: workflowActions, badge: badgeFor, definition },
     audit: { history: historyFor },
+    live,
   };
 }
 
@@ -947,5 +1047,6 @@ export function screens() {
   if (can("audit:read")) out.push({ id: "audit_trail", module: auditScreen });
   if (can("rules:read")) out.push({ id: "business_rules", module: rulesScreen });
   if (can("integrations:read")) out.push({ id: "integrations", module: integrationsScreen });
-  return out;
+  // What a department library brings comes first: it is what its people open the application for.
+  return [...brought.map((s) => ({ group: "Insight", ...s })), ...out];
 }

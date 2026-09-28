@@ -124,6 +124,16 @@ def worklist(db: Session, entity: str = "requisition", mine: bool = False, **par
     return api.get_worklist(entity=entity, mine=mine, db=db, scope=scope(**params))
 
 
+def pulse(db: Session) -> dict[str, Any]:
+    """The position now, what needs attention, what waits for the person this request is for."""
+    return api.get_pulse(db=db)
+
+
+def activity(db: Session, since: int | None = None, limit: int = 40) -> dict[str, Any]:
+    """What people did, newest first."""
+    return api.get_activity(since=since, limit=limit, db=db)
+
+
 def approvals(db: Session, entity: str = "", mine: bool = True) -> dict[str, Any]:
     """What waits for a decision by the person this request is for."""
     return api.get_approvals(entity=entity, mine=mine, db=db)

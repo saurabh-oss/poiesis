@@ -12,6 +12,7 @@ import datetime as dt
 import json
 import os
 import sys
+import time
 
 DB_FILE = os.environ.get("FIN_DB", "/tmp/fin.db")
 os.environ["DATABASE_URL"] = "sqlite:///" + DB_FILE
@@ -416,6 +417,79 @@ def main() -> int:
                fin_.configure(budget_control="sometimes").budget_control == "warn" and any("budget_control" in p for p in fin_.PROBLEMS))
         fin_.PROBLEMS[:] = [p for p in fin_.PROBLEMS if "budget_control" not in p]
 
+        # ---- what is happening right now, for the people who answer for it
+        before = get("/pulse")
+        tiles_ = {t["key"]: t for t in before["tiles"]}
+        stages_ = {s_["key"]: s_ for s_ in before["pipeline"]}
+        alerts_ = {a_["key"]: a_ for a_ in before["attention"]}
+        open_now = [i for i in client.get("/api/invoices?limit=5000", headers=cfo).json()
+                    if i["status"] in ("received", "matched", "exception", "approved", "scheduled")]
+        expect("the pulse gives the position of this moment: what waits, what is committed, owed, overdue and held",
+               list(tiles_) == ["awaiting", "commitments", "payables", "overdue", "held", "due_week", "budget"]
+               and abs(tiles_["payables"]["value"] - round(sum(i["amount"] for i in open_now), 2)) < 0.01
+               and tiles_["payables"]["count"] == len(open_now) and tiles_["overdue"]["tone"] in ("warn", "down")
+               and tiles_["awaiting"]["count"] >= 20 and "oldest" in tiles_["awaiting"]["sub"] and tiles_["budget"]["unit"] == "pct"
+               and tiles_["held"]["drill"]["status"] == "exception" and before["currency"] == "GBP", json.dumps(before["tiles"])[:600])
+        expect("the work in flight, stage by stage in the order it flows",
+               list(stages_)[:3] == ["drafted", "awaiting", "to_order"] and list(stages_)[-1] == "runs" and len(stages_) == 10
+               and stages_["awaiting"]["count"] >= 20 and stages_["held"]["count"] == tiles_["held"]["count"]
+               and stages_["with_suppliers"]["value"] > 0, json.dumps(before["pipeline"])[:500])
+        expect("what needs attention, the worst first, each with its rule",
+               before["attention"][0]["level"] == "down" and "over_budget" in alerts_ and alerts_["over_budget"]["rule"] == "FIN-02"
+               and "above the year's budget" in alerts_["over_budget"]["title"] and "Software Engineering" in alerts_["over_budget"]["detail"]
+               and [a_["level"] for a_ in before["attention"]] == sorted((a_["level"] for a_ in before["attention"]),
+                                                                        key=["down", "warn", "info", "ok"].index)
+               and all(not a_["title"].startswith("1 requests") for a_ in before["attention"]), json.dumps(before["attention"])[:700])
+        expect("what waits for the decision of the person asking, and nothing for someone who decides nothing",
+               before["waiting_for_me"] == len(before["decisions"]) >= 1 and before["decisions"][0]["approval_id"]
+               and before["decisions"][0]["can_decide"] and get("/pulse", nadia)["decisions"] == []
+               and get("/pulse", nadia)["who"]["name"] == "Nadia Rahman", json.dumps(before["decisions"])[:400])
+        made_ = post("/requisitions", nadia, {"title": "Pallet jacks", "amount": 2400, "cost_center_id": 7}, status=201)
+        client.post(f"/api/platform/workflows/requisition/{made_['id']}/submit", headers=nadia, json={"reason": "Two have failed"})
+        after = get("/pulse")
+        feed_ = get(f"/activity?since={before['cursor']}")
+        lines_ = [e for e in feed_["events"] if e["reference"] == made_["reference"]]
+        expect("a request raised and submitted moves the figures at once",
+               after["cursor"] > before["cursor"] and after["day"]["events"] > before["day"]["events"]
+               and {s_["key"]: s_["count"] for s_ in after["pipeline"]}["awaiting"] == stages_["awaiting"]["count"] + 1
+               and abs({t["key"]: t for t in after["tiles"]}["awaiting"]["value"] - tiles_["awaiting"]["value"] - 2400) < 0.01,
+               f"{before['cursor']} {after['cursor']}")
+        expect("and is told in the words of the business, newest first, the request for approval folded into the move",
+               [e["headline"] for e in lines_] == ["Submit for approval", "Raised"] and lines_[0]["actor"] == "Nadia Rahman"
+               and lines_[0]["to_label"] == "Awaiting approval" and lines_[0]["from_label"] == "Draft" and lines_[0]["note"] == "Two have failed"
+               and lines_[0]["amount"] == 2400 and lines_[0]["title"] == "Pallet jacks" and lines_[0]["cost_center"]
+               and made_["reference"] in lines_[0]["text"] and "requisition " + str(made_["id"]) not in lines_[0]["text"]
+               and feed_["cursor"] == after["cursor"], json.dumps(lines_)[:700])
+        seen_ = client.get(f"/api/platform/changes?since={before['cursor']}", headers=clerk).json()
+        expect("the kernel tells anyone of what happened to the records they may read, and where to ask from next",
+               seen_["cursor"] == after["cursor"] and [e["entity"] for e in seen_["events"]] == ["requisition"] * len(seen_["events"])
+               and len(seen_["events"]) >= 2 and "changes" not in seen_["events"][0]
+               and client.get(f"/api/platform/changes?since={after['cursor']}", headers=clerk).json()["events"] == []
+               and client.get("/api/platform/changes").status_code == 401, json.dumps(seen_)[:400])
+        os.environ["STREAM_SECONDS"], os.environ["STREAM_MINUTES"] = "0.5", "0.02"
+        try:
+            with client.stream("GET", f"/api/platform/stream?since={before['cursor']}", headers=cfo) as live_:
+                sent = "".join(live_.iter_text())
+                kind = live_.headers["content-type"]
+                buffered = live_.headers.get("x-accel-buffering")
+        finally:
+            os.environ.pop("STREAM_SECONDS", None)
+            os.environ.pop("STREAM_MINUTES", None)
+        expect("and as it happens: a stream that says hello, tells of the change, and ends so that it is asked for again",
+               kind.startswith("text/event-stream") and buffered == "no" and "event: hello" in sent and "event: change" in sent
+               and f'"cursor": {after["cursor"]}' in sent and sent.rstrip().splitlines()[-2] == "event: again",
+               sent[:500])
+        os.environ["POIESIS_SERVICE_TOKEN"] = "app-check"
+        try:
+            started = time.monotonic()
+            with client.stream("GET", "/api/platform/stream", headers={"Authorization": "Bearer app-check"}) as check_:
+                told = "".join(check_.iter_text())
+            took = time.monotonic() - started
+        finally:
+            os.environ.pop("POIESIS_SERVICE_TOKEN", None)
+        expect("a check that calls every GET is told where things stand and no more: it does not wait for the stream to end",
+               "event: hello" in told and told.rstrip().splitlines()[-2] == "event: again" and took < 5, f"{took:.1f}s {told[:300]}")
+
         # ---- the application's own guide
         g = client.get("/api/platform/guide", headers=nadia).json()
         steps = g["processes"][0]["steps"]
@@ -455,7 +529,7 @@ def main() -> int:
         mine_ = get("/worklist?entity=requisition&mine=true", nadia)
         hers_ = get("/documents?entity=requisition&mine=true&dated=false", nadia)
         expect("how many requisitions are in each state, in the order of the lifecycle, whatever the period",
-               wl["count"] == len(data["requisition"]) + 2 and sum(x["count"] for x in wl["statuses"]) == wl["count"]
+               wl["count"] == len(data["requisition"]) + 3 and sum(x["count"] for x in wl["statuses"]) == wl["count"]
                and by_state["ordered"]["label"] == "Ordered" and by_state["ordered"]["amount"] > 0
                and [x["key"] for x in wl["statuses"]] == [k for k in ("draft", "submitted", "approved", "rejected", "ordered", "cancelled")
                                                          if k in by_state], json.dumps(wl)[:400])

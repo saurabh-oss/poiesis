@@ -35,6 +35,8 @@ and what people do to their records (operations.py), each through the record's w
     POST /api/finance/requisitions/{id}/order          {"supplier_id": 12}   the order of an approved requisition
     POST /api/finance/purchase-orders/{id}/send        to the supplier, and into the ERP
     GET  /api/finance/approvals                        what waits for my decision (?mine=false: for anyone's)
+    GET  /api/finance/pulse                            the position now, what needs attention, what waits for me (live.py)
+    GET  /api/finance/activity                         ?since=   what people did, in the words of the business
     GET  /api/finance/worklist                         ?entity=requisition&mine=true   how many in each state
 
 Every endpoint takes the same scope:
@@ -1551,3 +1553,19 @@ def get_approvals(entity: str = "", mine: bool = True, db: Session = Depends(get
         rows.append({**document(book, item["entity"], rec), **item, "approval_title": asked, "id": rec.id})
     amount = sum((book.in_base(r, r.get("amount") or r.get("value") or 0) for r in rows), ZERO)
     return {"count": len(rows), "amount": _money(amount), "overdue": sum(1 for r in rows if r["overdue"]), "rows": rows}
+
+
+@router.get("/pulse")
+def get_pulse(db: Session = Depends(get_session)) -> dict[str, Any]:
+    """The position now: the figures of this moment, the work in flight, what needs attention,
+    what waits for my decision and what happened today. What the live board is drawn from."""
+    from . import live
+    return live.pulse(db)
+
+
+@router.get("/activity")
+def get_activity(since: int | None = None, limit: int = 40, db: Session = Depends(get_session)) -> dict[str, Any]:
+    """What people did to the records of the function, in its words, newest first. ?since= a cursor
+    (from /pulse, /activity or /api/platform/stream) gives what happened after it."""
+    from . import live
+    return live.activity(db, since, limit)

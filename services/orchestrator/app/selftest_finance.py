@@ -624,6 +624,14 @@ def screens_for_stories(rid: str, wroot: Path) -> None:
            overlays.screen_for(story("S10"), ["supplier", "invoice"], NAMES) is None
            and overlays.screen_for(story("S6"), ["supplier", "invoice"], NAMES)["name"] == "invoices"
            and overlays.screen_for(story("S2"), tables, ["enterprise"]) is None)
+    watch = overlays.screen_for({"id": "S12", "title": "Finance in real time", "acceptance_criteria": [],
+                                 "narrative": "As the CFO I want a live board on a wall screen, so that I see what is happening right now"},
+                                tables, NAMES)
+    expect("a story for a board people watch is the live board, and the screen the library brings is platform-owned",
+           bool(watch) and watch["kind"] == "dashboard" and watch["name"] == "live"
+           and "fin.dashboard(root, ctx, fin.blueprints.live(" in watch["content"] and "setInterval" not in watch["content"]
+           and overlays.owned("frontend/finance.screens.js", NAMES) and overlays.owned("backend/app/finance/live.py", NAMES),
+           str(watch)[:300])
 
     screens = wroot / "frontend" / "screens"
     routers = wroot / "backend" / "app" / "routers"

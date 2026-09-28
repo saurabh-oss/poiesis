@@ -1167,6 +1167,131 @@ async def test_api(rid: str) -> None:
         expect("cancelling an idle run is a 409, not a crash", r.status_code == 409)
 
 
+async def test_portfolio(rid: str) -> None:
+    print("\n[8] the executive board")
+    import datetime as dt
+
+    from . import portfolio
+    known = [{"key": "finance", "title": "Finance", "library": "finance", "keywords": {"invoice": 3, "procure": 3, "budget": 1}},
+             {"key": "people", "title": "People", "library": None, "keywords": {"leave": 3, "hr": 3}},
+             {"key": "other", "title": "Not assigned", "library": None, "keywords": {}}]
+    expect("an application built with a department's library is that department's, whatever its brief says",
+           portfolio.classify("Leave desk", "annual leave for every employee", ["finance"], known) == ("finance", "library"))
+    expect("a brief that reads like a department's work is taken for it; a product's name may begin a longer word",
+           portfolio.classify("ProcureDesk", "", [], known) == ("finance", "brief")
+           and portfolio.classify("Tracker", "People ask for leave by e-mail and leave is lost", [], known) == ("people", "brief"))
+    expect("a word inside another is not the word, and a brief that says too little is nobody's",
+           portfolio.classify("Three chairs", "the archive of threads", [], known) == ("other", "")
+           and portfolio.classify("Dashboard", "one mention of a budget", [], known) == ("other", ""))
+    names = [d["key"] for d in portfolio.departments()]
+    expect("the departments are the libraries' own, then the general ones, and last the one for what nobody placed",
+           names[0] == "finance" and names[-1] == "other" and {"service", "people", "it"} <= set(names) and "all" not in names, str(names))
+
+    m = portfolio.milestone
+    expect("a line of a run's narration means something to someone who does not follow the build, or nothing",
+           m("info", "release", "Released 0.1.0 — open it at http://localhost:8118")["kind"] == "released"
+           and m("info", "developer", "S3 implemented in 2 files (91de76f2bd)")["kind"] == "built"
+           and m("info", "developer", "Asking the model for S3's screen") is None
+           and m("gate", "governance", "Gate 'approve_vision' auto-approved by policy") is None
+           and m("gate", "governance", "Gate 'approve_release' resolved: approve") == {"kind": "decided", "tone": "good", "headline": "The release: approved"}
+           and m("gate", "governance", "Gate 'approve_release' resolved: rebuild")["tone"] == "notice"
+           and m("gate", "governance", "Does this describe the product you asked for?")["kind"] == "decision"
+           and m("error", "reviewer", "Release verdict: rework — weighted score 48.5/100") == {
+               "kind": "reviewed", "tone": "bad", "headline": "Release verdict: rework — weighted score 48.5/100"}
+           and m("error", "system", "Run failed: RetryError[...]")["headline"] == "The run stopped on an error")
+
+    now = dt.datetime(2026, 9, 28, 12, 0, tzinfo=dt.timezone.utc)
+
+    def ago(**k: float) -> dt.datetime:
+        return now - dt.timedelta(**k)
+
+    def run(i: str, title: str, status: str, stage: str, department: str, created: dt.datetime, updated: dt.datetime | None = None, **summary):
+        return {"id": i, "title": title, "status": status, "stage": stage, "department": department, "created_at": created,
+                "updated_at": updated or created, "summary": summary}
+
+    data = {
+        "runs": [run("a", "ProcureDesk", "complete", "done", "finance", ago(days=3), ago(days=2), version="0.1.0", score=98.2),
+                 run("b", "Supplier onboarding", "running", "build", "finance", ago(hours=5), ago(minutes=2)),
+                 run("c", "Capital plan", "waiting", "release", "finance", ago(days=6), ago(days=4)),
+                 run("d", "Expense audit", "failed", "failed", "finance", ago(days=2), ago(days=2)),
+                 run("e", "Old ledger", "complete", "done", "finance", ago(days=50), ago(days=45), version="0.1.0", score=60.0),
+                 run("f", "Leave desk", "running", "sprint", "people", ago(hours=1), ago(hours=1)),
+                 run("g", "A brief never started", "queued", "intake", "finance", ago(days=9)),
+                 run("h", "Poiesis self-test (scaffold)", "queued", "intake", None, ago(minutes=5))],
+        "gates": [{"run_id": "c", "kind": "approve_vision", "stage": "vision", "opened_at": ago(days=5), "question": "An older question"},
+                  {"run_id": "c", "kind": "approve_release", "stage": "release", "opened_at": ago(days=4), "question": "Scored 58.0/100. Release it?"},
+                  {"run_id": "a", "kind": "approve_release", "stage": "release", "opened_at": ago(days=2), "question": "Left open by a replay"}],
+        "deployments": [{"run_id": "a", "status": "running", "url": "http://localhost:8118", "started_at": ago(days=2), "updated_at": ago(days=2)},
+                        {"run_id": "e", "status": "starting", "url": "", "started_at": ago(days=45), "updated_at": ago(days=1)},
+                        {"run_id": "f", "status": "running", "url": "http://localhost:8120", "started_at": ago(hours=1), "updated_at": ago(hours=1)}],
+        "releases": [{"run_id": "a", "at": ago(days=2)}, {"run_id": "e", "at": ago(days=45)}],
+        "reviews": [{"run_id": "c", "at": ago(days=5), "score": 40.0}, {"run_id": "c", "at": ago(days=4), "score": 58.0}],
+        "stories": {"b": {"planned": 4, "built": 2, "green": 1}},
+        "lines": {"b": {"at": ago(minutes=2), "agent": "developer", "stage": "build", "level": "info", "message": "S2 implemented in 1 files"}},
+        "events": [{"id": "e3", "run_id": "b", "at": ago(minutes=2), "level": "info", "agent": "developer", "stage": "build", "message": "S2 implemented in 1 files"},
+                   {"id": "e2", "run_id": "b", "at": ago(minutes=3), "level": "info", "agent": "developer", "stage": "build", "message": "Asking the model for S2"},
+                   {"id": "e1", "run_id": "f", "at": ago(minutes=9), "level": "info", "agent": "planner", "stage": "sprint", "message": "Vision drafted: Leave desk"},
+                   {"id": "e0", "run_id": "c", "at": ago(days=4), "level": "gate", "agent": "governance", "stage": "release", "message": "Scored 58.0/100. Release it?"},
+                   {"id": "e9", "run_id": "c", "at": ago(days=4, minutes=1), "level": "gate", "agent": "governance", "stage": "release", "message": "Scored 58.0/100. Release it?"}],
+        "usage": [{"run_id": "a", "calls": 200, "tokens": 9000, "seconds": 7200.0}, {"run_id": "f", "calls": 10, "tokens": 100, "seconds": 600.0}],
+    }
+    stages = [("intake", "Intake"), ("vision", "Vision"), ("sprint", "Sprint"), ("build", "Build"), ("release", "Release")]
+    fin = portfolio.compose(data, "finance", 30, now, stages=stages, known=known, threshold=65)
+    tiles = {t["key"]: t for t in fin["tiles"]}
+    expect("a department's board counts its own ideas: what is in flight, what waits, what was released, what runs",
+           (tiles["in_flight"]["value"], tiles["decisions"]["value"], tiles["released"]["value"], tiles["live"]["value"]) == (2, 1, 1, 1)
+           and tiles["released"]["change"] == 0 and tiles["released"]["hint"] == "1 in the 30 days before" and tiles["quality"]["value"] == 98.2 and tiles["lead_time"]["value"] == 24.0
+           and tiles["effort"]["value"] == 2.0 and "no token bill" in tiles["effort"]["hint"], json.dumps(fin["tiles"], default=str)[:600])
+    expect("a brief never started, the platform's own checks and another department's ideas are not on it",
+           {r["id"] for r in fin["in_flight"]} == {"b", "c"} and not any(a["run_id"] == "f" for a in fin["applications"]))
+    ask = fin["decisions"]
+    expect("a decision is the one the run waits at now, once, with how long it has waited and the Reviewer's latest score",
+           len(ask) == 1 and ask[0]["kind"] == "approve_release" and ask[0]["waited"] == "4 days" and ask[0]["tone"] == "bad"
+           and ask[0]["score"] == 58.0 and ask[0]["about"] == "the release", json.dumps(ask, default=str))
+    b = next(r for r in fin["in_flight"] if r["id"] == "b")
+    expect("an idea in flight says where it is, what it is doing and how many of its stories are built",
+           b["stage_label"] == "Build" and b["percent"] == 70 and b["line"]["message"].startswith("S2") and b["stories"]["built"] == 2
+           and fin["in_flight"][0]["id"] == "b" and [len(s["runs"]) for s in fin["stream"]] == [0, 0, 0, 1, 1])
+    expect("what needs somebody is named with its reason: a run that stopped, a released application that is not running",
+           [a["key"] for a in fin["attention"]] == ["failed:d", "down:e"] and fin["attention"][0]["tone"] == "bad"
+           and tiles["live"]["hint"] == "of 2 built · 1 should be up", json.dumps(fin["attention"], default=str))
+    wide = portfolio.compose(data, "finance", 90, now, stages=stages, known=known, threshold=65)
+    expect("a longer period holds what is older too: the release under the pack's threshold",
+           {a["key"] for a in wide["attention"]} == {"failed:d", "down:e", "weak:e"}
+           and next(a for a in wide["applications"] if a["run_id"] == "e")["status"] == "down", json.dumps(wide["attention"], default=str)[:500])
+    expect("what happened is told newest first, in words that mean something, each thing once",
+           [e["id"] for e in fin["feed"]] == ["e3", "e0"] and fin["feed"][0]["kind"] == "built" and fin["feed"][1]["kind"] == "decision")
+    everyone = portfolio.compose(data, "all", 30, now, stages=stages, known=known, threshold=65)
+    by = {d["key"]: d for d in everyone["departments"]}
+    expect("every department at once, and a line for each to choose from",
+           everyone["department"] == "all" and {r["id"] for r in everyone["in_flight"]} == {"b", "c", "f"}
+           and (by["finance"]["ideas"], by["finance"]["waiting"], by["finance"]["live"]) == (5, 1, 1) and by["people"]["in_flight"] == 1
+           and by["all"]["ideas"] == 6, json.dumps(everyone["departments"]))
+    quiet = {**data, "lines": {"b": {**data["lines"]["b"], "at": ago(hours=2)}}}
+    expect("a run that says it is building and says nothing is named too",
+           "quiet:b" in {a["key"] for a in portfolio.compose(quiet, "finance", 30, now, stages=stages, known=known)["attention"]})
+    expect("a department nobody knows is every department", portfolio.compose(data, "nowhere", 30, now, stages=stages, known=known)["department"] == "all")
+
+    from .main import app
+    with session() as s:
+        before = s.get(Run, rid).updated_at
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+        r = await c.put(f"/api/runs/{rid}/department", json={"department": "people"})
+        with session() as s:
+            row = s.get(Run, rid)
+            kept = (row.summary or {}).get("department") == "people" and row.summary.get("department_by") == "person" and row.updated_at == before
+        expect("a person says whose idea a run is; it is kept beside the run's summary, and the run is not said to have changed",
+               r.status_code == 200 and kept, r.text[:200])
+        r = await c.put(f"/api/runs/{rid}/department", json={"department": "nowhere"})
+        expect("a department nobody knows is refused", r.status_code == 422, r.text[:200])
+        r = await c.get("/api/executive?department=people&days=7")
+        body = r.json()
+        expect("the board answers from the database, with the engine's state",
+               r.status_code == 200 and body["department"] == "people" and [t["key"] for t in body["tiles"]][:2] == ["in_flight", "decisions"]
+               and len(body["stream"]) == 13 and "engine" in body and not any(x["title"].startswith("selftest") for x in body["in_flight"]),
+               r.text[:300])
+
+
 async def main() -> int:
     # Runs made here pass through the tracker hooks; keep them out of the real Plane.
     plane_token, settings().plane_api_token = settings().plane_api_token, ""
@@ -1190,6 +1315,7 @@ async def main() -> int:
         await test_check_rules()
         await test_plane()
         await test_api(rid)
+        await test_portfolio(rid)
     finally:
         settings().plane_api_token = plane_token
         llm.use_transport(None)
