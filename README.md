@@ -283,7 +283,7 @@ traces**; `/observability` shows the platform: a health strip with each dependen
 latency; model calls, tokens and model time with a trend line each; median, p90 and p99
 response time; how busy the GPU was; model activity over the window; model time by agent;
 where the time goes by kind of work; runs with their status; and recent errors grouped by
-run. The window is 6 hours to 7 days and the page refreshes every 15 seconds. The same spans go to Jaeger over OTLP and the same counters to
+run. The window is 6 hours to 90 days and the page refreshes every 15 seconds. The same spans go to Jaeger over OTLP and the same counters to
 Prometheus, with a Grafana dashboard provisioned:
 
 | URL | What |

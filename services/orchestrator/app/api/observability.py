@@ -162,7 +162,7 @@ def _activity(since: dt.datetime, hours: int, buckets: int = 24) -> dict[str, An
 
 
 @router.get("/api/observability/summary")
-async def summary(hours: int = Query(24, ge=1, le=24 * 30)):
+async def summary(hours: int = Query(24, ge=1, le=24 * 90)):
     since = now() - dt.timedelta(hours=hours)
     with session() as s:
         runs = dict(s.query(Run.status, func.count(Run.id)).group_by(Run.status).all())

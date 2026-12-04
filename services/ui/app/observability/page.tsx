@@ -145,7 +145,7 @@ export default function ObservabilityPage() {
             <span className="live-dot" /> Live{loadedAt ? ` · updated ${ago(new Date(loadedAt).toISOString(), now)}` : ""}
           </span>
           <div className="flex rounded-full border border-rule bg-mist p-0.5 text-[12.5px]">
-            {[6, 24, 72, 168].map((h) => (
+            {[6, 24, 72, 168, 720, 2160].map((h) => (
               <button key={h} type="button" onClick={() => setHours(h)}
                       className={`rounded-full px-3 py-1 transition ${hours === h ? "bg-paper font-medium text-ink shadow-spectrum" : "text-graphite hover:text-ink"}`}>
                 {h < 48 ? `${h}h` : `${h / 24}d`}
