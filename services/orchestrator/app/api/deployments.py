@@ -55,6 +55,11 @@ def _bring_up_to_date(run_id: str) -> list[str]:
     state = {"run_id": run_id, "title": title, "vision": guide._latest(run_id, "vision"),
              "architecture": guide._latest(run_id, "architecture")}
     changed = refresh_platform_files(run_id, state)
+    # An application seeded before the day of its demonstration data was written down gets it
+    # written into the seed section, where it travels with the repository.
+    from ..workspace.seeding import stamp_as_of
+    if stamp_as_of(run_id):
+        changed.append("db/init.sql (the day the demonstration data is as of)")
     if changed:
         repo.commit(run_id, "chore(platform): the platform's own files brought up to date")
     return changed

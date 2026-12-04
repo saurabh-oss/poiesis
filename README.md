@@ -97,6 +97,9 @@ names the screen of its own that is nearest, the platform shows it to the Develo
 file to return, and under this pack a story the library has a screen for keeps that screen:
 in the first finance application every screen the library supplied did what it said when its
 buttons were pressed, and the work screens written by hand passed every check and did not.
+An application's figures are as of the day its demonstration data was written, so a
+demonstration reads the same next month; `APPS_DEMO_AS_OF=today` lets the clock run once
+real data has replaced it.
 See [docs/FINANCE.md](docs/FINANCE.md), which also says how the next department is added.
 
 ## MVP mode: screens first
@@ -471,6 +474,7 @@ scaffolds/_overlays/         What a pack lays over it: enterprise (kernel, conne
                              and finance (the finance library, its dashboard kit, the ERP connector)
 tools/finance/               Compose a finance application without a run; drive the kit and the work screens in a browser
 tools/executive/             Rehearse an idea down the value stream without a model; check the executive board in a browser
+tools/site/                  Take the project site's screenshots again from the running control room and applications
 design/spectrum/             Spectrum 2's design data (Adobe's, Apache-2.0) and the role each palette step plays here
 tools/spectrum/              Writes the token files the control room, the scaffold, the site and the orchestrator read
 packs/                       Domain packs: gates, build and review policy, definition of done

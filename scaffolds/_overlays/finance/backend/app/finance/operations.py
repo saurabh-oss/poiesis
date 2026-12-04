@@ -96,10 +96,21 @@ def calendar() -> FiscalCalendar:
 
 
 def today() -> dt.date:
-    try:
-        return as_date(os.getenv("FINANCE_AS_OF", "")) or dt.date.today()
-    except ValueError:
-        return dt.date.today()
+    """The day the figures are as of.
+
+    FINANCE_AS_OF when the operator set it; else DEMO_AS_OF, which the platform sets to the day
+    an application's demonstration data was written, so that a demonstration reads the same next
+    month instead of every open invoice growing overdue; else today. `today` in either lets the
+    clock run, for an application that has left its demonstration data behind.
+    """
+    for name in ("FINANCE_AS_OF", "DEMO_AS_OF"):
+        value = os.getenv(name, "").strip()
+        if value:
+            try:
+                return as_date(value) or dt.date.today()
+            except ValueError:              # "today", or anything that is not a date
+                return dt.date.today()
+    return dt.date.today()
 
 
 def now() -> dt.datetime:

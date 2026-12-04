@@ -294,7 +294,8 @@ APP_ENV = "app.env"
 # Settings the operator gives every enterprise app, from the orchestrator's own
 # environment: APPS_JIRA_BASE_URL becomes JIRA_BASE_URL inside the app. Only the
 # connectors' own variables pass, so nothing else of the platform's leaks in.
-_APP_SETTINGS = ("JIRA_", "SERVICENOW_", "PLANE_", "SMTP_", "EMAIL_", "SLACK_", "TEAMS_", "AUTH_", "JOB_SECONDS")
+_APP_SETTINGS = ("JIRA_", "SERVICENOW_", "PLANE_", "SMTP_", "EMAIL_", "SLACK_", "TEAMS_", "AUTH_", "JOB_SECONDS",
+                 "DEMO_AS_OF")
 
 
 def service_token(run_id: str) -> str:
@@ -316,7 +317,8 @@ def _overlay_settings() -> tuple[str, ...]:
 
 
 def write_app_env(run_id: str) -> list[str]:
-    """app.env for an enterprise application: its secret, the check token, connector settings.
+    """app.env for an enterprise application: its secret, the check token, the day its
+    demonstration data is as of, connector settings.
 
     Returns the names of the connector settings it passed on (never their values).
     """
@@ -336,6 +338,15 @@ def write_app_env(run_id: str) -> list[str]:
         "APP_SECRET": existing.get("APP_SECRET") or secrets.token_urlsafe(48),
         "POIESIS_SERVICE_TOKEN": service_token(run_id),
     }
+    # An application on demonstration data is told the day that data is as of, at every
+    # deployment, so "today" does not move on while the data stands still: three months after
+    # its release every open invoice in ProcureDesk read as overdue. A department's library
+    # reads it (finance: operations.today). APPS_DEMO_AS_OF overrides it for every application:
+    # another day, or `today` to let the clock run once real data has replaced the demonstration.
+    from .seeding import seed_as_of
+    as_of = seed_as_of(run_id)
+    if as_of is not None:
+        values["DEMO_AS_OF"] = as_of.isoformat()
     passed = []
     for key, value in sorted(os.environ.items()):
         if key.startswith("APPS_") and key[5:].startswith(_APP_SETTINGS + _overlay_settings()) and value.strip():

@@ -309,11 +309,69 @@ def strip_seed_section(sql: str) -> str:
     return sql if i < 0 else sql[:i].rstrip() + "\n"
 
 
-def write_seed_section(run_id: str, seed_sql: str) -> None:
-    """Replace the platform's section of db/init.sql with these statements, and keep them."""
+AS_OF = "-- demonstration data as of "
+_AS_OF_LINE = re.compile(r"^-- demonstration data as of (\d{4}-\d{2}-\d{2})[ \t]*$", re.M)
+
+
+def seed_as_of(run_id: str) -> dt.date | None:
+    """The day this workspace's demonstration data is as of, or None when it has none.
+
+    Every date in the data was written relative to the day it was generated: an invoice "due in
+    nine days", a requisition "raised yesterday". That day is written at the head of the seed
+    section, and an application is told it at every deployment (deployment.write_app_env) so its
+    figures read the same next month. For a workspace seeded before the day was written down, it
+    is the day the kept copy of the seed was last written, which only generating the data does.
+    """
+    root = workspace_path(run_id)
+    path = root / "db" / "init.sql"
+    if path.is_file():
+        sql = path.read_text(encoding="utf-8", errors="replace")
+        i = sql.find(SEED_MARKER)
+        if i < 0:
+            return None
+        found = _AS_OF_LINE.search(sql, i)
+        if found:
+            try:
+                return dt.date.fromisoformat(found.group(1))
+            except ValueError:
+                pass
+    keep = root / SEED_SQL
+    if keep.is_file() and keep.stat().st_size:
+        return dt.datetime.fromtimestamp(keep.stat().st_mtime, dt.timezone.utc).date()
+    return None
+
+
+def stamp_as_of(run_id: str) -> str:
+    """Write the day down in a seed section that lacks it. Returns the day written, or ''."""
+    root = workspace_path(run_id)
+    path = root / "db" / "init.sql"
+    if not path.is_file():
+        return ""
+    sql = path.read_text(encoding="utf-8", errors="replace")
+    i = sql.find(SEED_MARKER)
+    day = seed_as_of(run_id)
+    if i < 0 or day is None or _AS_OF_LINE.search(sql, i) or not sql[i + len(SEED_MARKER):].strip():
+        return ""
+    head = i + len(SEED_MARKER)
+    line = AS_OF + day.isoformat()
+    path.write_text(sql[:head] + "\n" + line + sql[head:], encoding="utf-8", newline="\n")
+    keep = root / SEED_SQL
+    if keep.is_file():
+        keep.write_text(line + "\n" + keep.read_text(encoding="utf-8", errors="replace"), encoding="utf-8", newline="\n")
+    return day.isoformat()
+
+
+def write_seed_section(run_id: str, seed_sql: str, as_of: dt.date | None = None) -> None:
+    """Replace the platform's section of db/init.sql with these statements, and keep them.
+
+    `as_of` is the day the rows' dates were written relative to (today, when not given); it is
+    written at the head of the section. Statements that already say their day keep it.
+    """
     root = workspace_path(run_id)
     path = root / "db" / "init.sql"
     base = strip_seed_section(path.read_text(encoding="utf-8", errors="replace")) if path.is_file() else ""
+    if seed_sql.strip() and (as_of is not None or not _AS_OF_LINE.search(seed_sql)):
+        seed_sql = AS_OF + (as_of or dt.date.today()).isoformat() + "\n" + _AS_OF_LINE.sub("", seed_sql).lstrip("\n")
     path.write_text(base.rstrip() + "\n\n" + SEED_MARKER + "\n" + seed_sql, encoding="utf-8", newline="\n")
     keep = root / SEED_SQL
     keep.parent.mkdir(exist_ok=True)

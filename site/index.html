@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Poiesis — from a business brief to a working, verified application</title>
-  <meta name="description" content="Poiesis is an autonomous engineering platform: ten AI agents turn a stakeholder's brief into a deployed, browser-verified application, with typed human gates, enforced reuse, department libraries (finance and procurement first) and an audit trail — on local models, on your own GPU.">
+  <meta name="description" content="Poiesis is an autonomous engineering platform: eleven AI agents turn a stakeholder's brief into a deployed, browser-verified application, with typed human gates, enforced reuse, department libraries (finance and procurement first) and an audit trail — on local models, on your own GPU.">
   <meta name="theme-color" content="#10288c">
   <meta property="og:title" content="Poiesis — autonomous engineering platform">
   <meta property="og:description" content="One brief in. A working, verified increment out — with an audit trail back to the sentence that asked for it.">
@@ -60,7 +60,7 @@
         <h1>Describe the problem.<br><span class="grad">Watch it get built.</span></h1>
         <p class="lede">
           Poiesis takes whatever a stakeholder already has — a requirements document, a whiteboard
-          photo, a recorded call, three lines of text — and ten AI agents turn it into a deployed,
+          photo, a recorded call, three lines of text — and eleven AI agents turn it into a deployed,
           browser-verified application. People decide at typed gates. Everything else runs on its own,
           with an audit trail back to the sentence that asked for it.
         </p>
@@ -97,7 +97,7 @@
 
     <div class="stats" id="stats">
       <div class="stat"><b data-count="13">0</b><span>stages, brief to release</span></div>
-      <div class="stat"><b data-count="10">0</b><span>agents, each with one job</span></div>
+      <div class="stat"><b data-count="11">0</b><span>agents, each with one job</span></div>
       <div class="stat"><b data-count="7">0</b><span>typed human gates</span></div>
       <div class="stat"><b data-count="9">0</b><span>verification layers</span></div>
       <div class="stat"><b data-text="1h 52m">1h 52m</b><span>BRD to a working app (DupeGuard)</span></div>
@@ -154,7 +154,7 @@
 <section class="block" id="agents">
   <div class="wrap">
     <span class="kicker">The agents</span>
-    <h2 class="reveal">Ten agents. One job each.</h2>
+    <h2 class="reveal">Eleven agents. One job each.</h2>
     <p class="intro reveal">Each has one system prompt and a typed output. On local models every reply is decoded against its JSON Schema, so "the model returned malformed JSON" is not a failure mode. Hover or tap a card to see what each one refuses to do.</p>
     <div class="agents" id="agentGrid"></div>
   </div>
@@ -283,6 +283,7 @@
           <li><b>An ERP connector</b>, in its sandbox until credentials are set.</li>
           <li><b>A live board for the people who oversee it</b>: the position right now, the work in flight, what needs attention and what people are doing, kept up to date as they work.</li>
           <li><b>A guide for the people who use it</b>: the process as a diagram, who does what, how a record moves, written by the application from what it is.</li>
+          <li><b>Figures as of the day the data was written</b>: a demonstration reads the same next month, and every dashboard says which day; the clock runs once real data replaces it.</li>
         </ul>
       </div>
       <div class="card reveal">
@@ -380,6 +381,7 @@
           <li>Every model call kept with its prompt, reply and timing — a run's cost is a query</li>
           <li><span>Hosted profiles (<code>cloud</code>, <code>groq</code>) are one setting away when quality matters more than sovereignty</span></li>
           <li>Generated apps bind to 127.0.0.1: model-written code stays off the network</li>
+          <li>So do the control room, the API and the databases, and the API answers a browser only from the control room</li>
         </ul>
       </div>
       <div class="gpu reveal">
@@ -451,6 +453,7 @@ docker compose up -d orchestrator</div></div>
           <a href="https://github.com/saurabh-oss/poiesis/blob/main/docs/CHECKS.md">How increments are verified</a>
           <a href="https://github.com/saurabh-oss/poiesis/blob/main/docs/ENTERPRISE.md">Enterprise applications</a>
           <a href="https://github.com/saurabh-oss/poiesis/blob/main/docs/FINANCE.md">Finance and procurement</a>
+          <a href="https://github.com/saurabh-oss/poiesis/blob/main/docs/SPECTRUM.md">Design tokens: Spectrum 2</a>
           <a href="https://github.com/saurabh-oss/poiesis/blob/main/docs/API.md">API reference</a>
         </div>
       </div>
@@ -465,6 +468,7 @@ docker compose up -d orchestrator</div></div>
       </div>
     </div>
     <div class="foot-bottom"><span>Poiesis · one brief in, a working, verified increment out.</span><span>Made with local models on a laptop GPU.</span></div>
+    <div class="foot-bottom foot-credit"><span>Built with Spectrum 2, Adobe's open-source design system. Not affiliated with or endorsed by Adobe; Adobe and Spectrum are trademarks of Adobe.</span></div>
   </div>
 </footer>
 

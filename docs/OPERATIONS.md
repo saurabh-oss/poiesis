@@ -139,6 +139,8 @@ then the four commands above. See `PLANE.md` for how the mirror works.
 | Bring an app built earlier up to date with the platform (its guide, the kernel, a library's fixes) | `POST /api/runs/{id}/deploy?refresh=true`; only the platform's own files change, never a story's |
 | Read an app's guide | Its **Guide** screen, or `docs/USER-GUIDE.md` in its workspace |
 | Regenerate an app's demonstration data | `POST /api/runs/{id}/reseed`, then deploy with `fresh=true` |
+| Let an app's clock run, once real data has replaced the demonstration | `APPS_DEMO_AS_OF=today` in `.env`, restart the orchestrator, redeploy the app. Until then its figures are as of the day its demonstration data was written ([FINANCE.md](FINANCE.md#the-demonstration-data)) |
+| Take the project site's screenshots again | [tools/site/README.md](../tools/site/README.md): the control room and two applications in a real browser, then `to_webp.py` |
 | Redraw a codebase map | Codebases page → Draw map, or `POST /api/runs/{id}/codemap?ai=false` (seconds); `ai=true` adds the local model's explanations |
 | Mirror a run into Plane | Boards page → Mirror to Plane, or `POST /api/runs/{id}/plane/sync` |
 | Stop an app | Apps page → Stop, or `POST /api/runs/{id}/deployment/stop` |
@@ -155,7 +157,7 @@ Run these after changing orchestrator code, and whenever a run behaves as if an 
 back (see "stale image" below):
 
 ```powershell
-docker compose exec orchestrator python -m app.selftest_core           # engine, model client, traces, git, vectors, code maps, check rules, Plane helpers, the executive board, the design tokens (237 checks)
+docker compose exec orchestrator python -m app.selftest_core           # engine, model client, traces, git, vectors, code maps, check rules, Plane helpers, the executive board, the design tokens, the day demonstration data is as of (247 checks)
 docker compose exec orchestrator python -m app.selftest                # every build-time check, no model calls
 docker compose exec orchestrator python -m app.selftest_enterprise     # connectors (live, against local stand-ins), the kernel through three personas, the domain stage's checks (83 checks)
 docker compose exec orchestrator python -m app.selftest_finance        # the finance library: overlay, standard entities, data, starting domain, library screens, the live board, the API in an application (80 checks)

@@ -14,6 +14,7 @@ first set turns out to leave a screen with nothing to show.
 """
 from __future__ import annotations
 
+import datetime as dt
 import time
 from typing import Any
 
@@ -122,11 +123,11 @@ def _domain_note(state: RunState) -> str:
 
 
 async def _library_seed(run_id: str, rows: dict[str, list[dict[str, Any]]], tables: dict[str, dict[str, bool]],
-                        stage: str) -> dict[str, Any]:
+                        stage: str, today: dt.date | None = None) -> dict[str, Any]:
     """Every table has its rows from the library: no spec to write, only to load and check."""
     seed_sql, problems = rows_to_sql(rows, tables)
     problems = [p for p in problems if not _SOFT.search(p)]
-    write_seed_section(run_id, seed_sql)
+    write_seed_section(run_id, seed_sql, as_of=today)
     check = await validate_init_sql(run_id)
     if not check.ok:
         problems.append("the library's rows were rejected by Postgres: " + check.stdout.strip()[-600:])
@@ -184,7 +185,10 @@ async def generate_seed(state: RunState, run_id: str, key_prefix: str, stage: st
     tables = tables_in(run_id)
     # An overlay's standard entities come with their own data: coherent across tables, which
     # no spec written table by table can be. The Data Designer writes only the rest.
-    preloaded, notes = overlays.demo_rows(tables)
+    # Every date in the data is written relative to this day, and the application is told it
+    # at each deployment (seeding.seed_as_of), so its figures do not age while the data stands still.
+    today = dt.date.today()
+    preloaded, notes = overlays.demo_rows(tables, today=today)
     for note in notes:
         await emit(run_id, "Demonstration data: " + note, agent="data_designer", stage=stage, level="warn")
     if preloaded:
@@ -193,7 +197,7 @@ async def generate_seed(state: RunState, run_id: str, key_prefix: str, stage: st
                    agent="data_designer", stage=stage, data={"tables": {t: len(r) for t, r in preloaded.items()}})
     mine = sorted(t for t in tables if t != "example" and t not in preloaded)
     if preloaded and not mine:
-        return await _library_seed(run_id, preloaded, tables, stage)
+        return await _library_seed(run_id, preloaded, tables, stage, today)
     base_prompt = _seed_prompt(state, run_id, preloaded) + extra_feedback
     criteria = _criteria(state) + [str(state.get("brief") or "")]
     schema = spec_schema(mine)
@@ -238,7 +242,7 @@ async def generate_seed(state: RunState, run_id: str, key_prefix: str, stage: st
             # The library's rows are a tested story; the checks of variety are for the spec's.
             problems += quality_issues({t: r for t, r in rows.items() if t not in preloaded}, criteria, tables, derived)
             if not problems:
-                write_seed_section(run_id, seed_sql)
+                write_seed_section(run_id, seed_sql, as_of=today)
                 check = await validate_init_sql(run_id)
                 if not check.ok:
                     problems = ["the generated INSERT statements were rejected by Postgres: "
@@ -269,7 +273,7 @@ async def generate_seed(state: RunState, run_id: str, key_prefix: str, stage: st
             # re-expansion or reseed must start from the data that is actually loaded.
             import json as _json
             repo.write_files(run_id, {SPEC_FILE: _json.dumps(reply, indent=1)})
-            write_seed_section(run_id, seed_sql)
+            write_seed_section(run_id, seed_sql, as_of=today)
             check = await validate_init_sql(run_id)
             if not check.ok:
                 write_seed_section(run_id, "")

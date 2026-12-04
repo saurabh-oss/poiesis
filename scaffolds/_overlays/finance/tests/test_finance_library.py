@@ -856,3 +856,36 @@ def test_erp_refuses_what_the_ledger_would():
     assert not erp.release_payments("RUN-1", []).ok
     assert not erp.invoice_status("5199999999").ok
     assert {"create_purchase_order", "post_invoice", "release_payments"} <= set(erp.status()["operations"])
+
+
+# =============================================================================== the clock
+
+def test_today_is_the_day_a_demonstration_is_as_of(monkeypatch):
+    """The data of a demonstration stands still, so its "today" does too: the platform says which
+    day (DEMO_AS_OF), an operator may say another (FINANCE_AS_OF), and `today` lets the clock run."""
+    from app.finance import api
+    from app.finance import operations as ops
+    monkeypatch.delenv("FINANCE_AS_OF", raising=False)
+    monkeypatch.delenv("DEMO_AS_OF", raising=False)
+    assert ops.today() == dt.date.today()
+    monkeypatch.setenv("DEMO_AS_OF", "2026-09-27")
+    assert ops.today() == dt.date(2026, 9, 27) and api.today() == dt.date(2026, 9, 27)
+    monkeypatch.setenv("FINANCE_AS_OF", "2026-06-30")
+    assert ops.today() == dt.date(2026, 6, 30)
+    monkeypatch.setenv("FINANCE_AS_OF", "today")
+    assert ops.today() == dt.date.today()
+    monkeypatch.delenv("FINANCE_AS_OF")
+    monkeypatch.setenv("DEMO_AS_OF", "today")
+    assert ops.today() == dt.date.today() and api.today() == dt.date.today()
+
+
+def test_an_invoice_is_not_overdue_because_the_demonstration_was_left_alone(monkeypatch):
+    """What went wrong without it: three months on, every open invoice of the demonstration was
+    overdue. Days overdue are counted to the day the figures are as of."""
+    from app.finance import operations as ops
+    monkeypatch.delenv("FINANCE_AS_OF", raising=False)
+    monkeypatch.setenv("DEMO_AS_OF", TODAY.isoformat())
+    due = TODAY + dt.timedelta(days=9)
+    assert periods.days_overdue(due, ops.today()) <= 0
+    assert periods.aging_bucket(due, ops.today()) == "Not due"
+    assert periods.days_overdue(due, TODAY + dt.timedelta(days=70)) == 61

@@ -371,9 +371,10 @@ one that writes a governed status column.
 | `AUTH_ADMIN_PASSWORD` | — | administrators' first password |
 | `AUTH_TOKEN_HOURS` | 12 | session length |
 | `JOB_SECONDS` | 30 | how often the scheduler wakes |
+| `DEMO_AS_OF` | the day the demonstration data was written | set by Poiesis at each deployment from the seed section of `db/init.sql`; a department's library reads it so its figures do not age while the data stands still ([FINANCE.md](FINANCE.md#the-demonstration-data)). `today` lets the clock run |
 | `POIESIS_SERVICE_TOKEN` | per run | the platform's own checks |
 | connector settings | — | see [CONNECTORS.md](CONNECTORS.md) |
 
 The platform passes any `APPS_<NAME>` variable in its own `.env` whose name starts with
 `JIRA_`, `SERVICENOW_`, `PLANE_`, `SMTP_`, `EMAIL_`, `SLACK_`, `TEAMS_`, `AUTH_` or is
-`JOB_SECONDS` into every enterprise app as `<NAME>`.
+`JOB_SECONDS` or `DEMO_AS_OF` into every enterprise app as `<NAME>`.

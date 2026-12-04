@@ -111,9 +111,16 @@ has; a reference to a table the application lacks is left empty. The Data Design
 spec only for the remaining tables, whose references resolve into the library's rows. When
 every table is a standard one, no model is asked at all.
 
-The dates are fixed when the data is generated. `FINANCE_AS_OF=2026-09-25` in an application's
-environment freezes "today" for the figures, for a demonstration that must read the same
-next month.
+The dates are fixed when the data is generated: an invoice is "due in nine days" of that day.
+So "today", for the figures, is that day too. The platform writes the day at the head of the
+seed section of `db/init.sql` and tells the application at every deployment (`DEMO_AS_OF`), and
+every dashboard says "As of" that day. Without it the clock moved on while the data stood
+still: three months after ProcureDesk was released, every open invoice read as overdue and
+its year to date had two empty months. `FINANCE_AS_OF` says another day; `today`, in either,
+lets the clock run, for an application that has left its demonstration data behind
+(`APPS_DEMO_AS_OF=today` in the platform's `.env` does that for every application). What
+people do in the application is still recorded at the time they do it, and approvals still
+grow late by the real clock; a fresh deployment starts those again.
 
 ## The rules
 
@@ -483,7 +490,8 @@ reached as `connectors.<name>()`.
 |---|---|---|
 | `FISCAL_YEAR_START_MONTH` | `4` | The month the fiscal year starts in; a year is named after the year it ends in |
 | `BASE_CURRENCY` | `GBP` | The currency figures are reported in; other currencies convert at the latest `exchange_rate` |
-| `FINANCE_AS_OF` | today | Freezes "today" for the figures |
+| `DEMO_AS_OF` | the day the demonstration data was written; set by the platform at each deployment | The day the figures are as of, so a demonstration reads the same next month. `today` lets the clock run |
+| `FINANCE_AS_OF` | none | Another day for the figures, whatever `DEMO_AS_OF` says |
 | `ERP_*` | none | The ERP connector's credentials; without them it runs in its sandbox |
 
 Set `APPS_<SETTING>` in the platform's `.env`; it reaches each deployed application.
@@ -552,6 +560,13 @@ the library's numbers (approval limits of 5,000, 25,000 and 100,000; a match wit
 not the brief's (2,000 and 20,000; 1% and 25), and its rules carry the library's ids, not
 BR-01 to BR-09. Setting the brief's numbers is one `fin.configure(...)` call; getting a local
 model to write it reliably is the next thing to prove.
+
+Three months after its release the application taught one more thing. Its data was written
+relative to 27 September and its "today" was the calendar's, so by December every open invoice
+read as overdue, the budget looked two-thirds used and the year to date ended in two empty
+months. An application is now told the day its demonstration data is as of at every deployment
+([the demonstration data](#the-demonstration-data)), and reads the same as on the day it was
+released.
 
 ## Adding a department
 

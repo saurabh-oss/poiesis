@@ -96,11 +96,9 @@ def calendar() -> FiscalCalendar:
 
 
 def today() -> dt.date:
-    """The day the figures are as of: FINANCE_AS_OF when set (a demonstration frozen in time), else today."""
-    try:
-        return as_date(os.getenv("FINANCE_AS_OF", "")) or dt.date.today()
-    except ValueError:
-        return dt.date.today()
+    """The day the figures are as of: a demonstration is frozen at the day its data was written
+    (FINANCE_AS_OF, else the platform's DEMO_AS_OF), anything else reads today. See operations.today."""
+    return ops.today()
 
 
 def base_currency() -> str:

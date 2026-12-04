@@ -64,7 +64,7 @@ starting a second driver on the same run.
 |---|---|---|
 | GET | `/api/deployments` | Every app with its URL and status (`running`, `starting`, `failed`, `stopped`) |
 | GET | `/api/runs/{id}/deployment` | One run's app |
-| POST | `/api/runs/{id}/deploy?fresh=false&refresh=false` | Start or restart the app in the background, then open every screen in a browser. `fresh=true` drops its database volume first so `db/init.sql` runs again. `refresh=true` first brings the platform's own files in the app up to date (the shell, the kernel, a department library, the guide). Every deployment writes the app's guide to `docs/USER-GUIDE.md`. 409 while the run is being built |
+| POST | `/api/runs/{id}/deploy?fresh=false&refresh=false` | Start or restart the app in the background, then open every screen in a browser. `fresh=true` drops its database volume first so `db/init.sql` runs again. `refresh=true` first brings the platform's own files in the app up to date (the shell, the design tokens, the kernel, a department library, the guide), and writes the day its demonstration data is as of into `db/init.sql` when that is missing. Every deployment writes the app's guide to `docs/USER-GUIDE.md` and tells an enterprise app that day (`DEMO_AS_OF`). 409 while the run is being built |
 | POST | `/api/runs/{id}/deployment/stop` | Stop it; its data is kept |
 | GET | `/api/runs/{id}/shots/{name}.png` | A screenshot the browser check took |
 
@@ -140,7 +140,7 @@ See [EXECUTIVE.md](EXECUTIVE.md).
 |---|---|---|
 | GET | `/health` | Liveness, profile, pack and engine slots |
 | GET | `/health/deep` | Postgres, Redis, Neo4j, models, Docker and Qdrant probed, each with latency and detail |
-| GET | `/api/observability/summary?hours=24` | The Observability page's data (below) |
+| GET | `/api/observability/summary?hours=24` | The Observability page's data (below). `hours` is 1 to 2160 (90 days); the page offers 6 hours to 90 days |
 | GET | `/api/runs/{id}/traces` | A run's model calls and spans; `/traces/{call_id}` returns one call with its full prompt, reply and thinking |
 | GET | `/api/runs/{id}/usage` | A run's tokens, model time and stage durations |
 | GET | `/metrics` | Prometheus exposition |

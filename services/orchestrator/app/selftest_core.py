@@ -1292,6 +1292,73 @@ async def test_portfolio(rid: str) -> None:
                r.text[:300])
 
 
+async def test_demo_as_of() -> None:
+    """The day an application's demonstration data is as of: written with the data, told to the
+    application at every deployment, so its figures do not age while the data stands still."""
+    import datetime as dt
+    import os
+
+    from .workspace import deployment, seeding
+    print("\n[10] the day the demonstration data is as of")
+    rid = "selftest-as-of"
+    root = repo.workspace_path(rid)
+    shutil.rmtree(root, ignore_errors=True)
+    (root / "db").mkdir(parents=True)
+    init = root / "db" / "init.sql"
+    try:
+        init.write_text("CREATE TABLE IF NOT EXISTS ticket (id SERIAL PRIMARY KEY, subject VARCHAR(200) NOT NULL);\n",
+                        encoding="utf-8")
+        expect("a workspace with no demonstration data is as of no day", seeding.seed_as_of(rid) is None)
+        seeding.write_seed_section(rid, "INSERT INTO ticket (subject) VALUES\n  ('a');\n")
+        expect("data written now is as of today", seeding.seed_as_of(rid) == dt.date.today())
+        day = dt.date(2026, 9, 27)
+        seeding.write_seed_section(rid, "INSERT INTO ticket (subject) VALUES\n  ('b');\n", as_of=day)
+        text = init.read_text(encoding="utf-8")
+        expect("the seed section says the day once, at its head",
+               seeding.seed_as_of(rid) == day and text.count(seeding.AS_OF) == 1
+               and text.split(seeding.SEED_MARKER)[1].lstrip().startswith(seeding.AS_OF + "2026-09-27"), text[-200:])
+        again, _ = seeding.reapply_seed(rid, "CREATE TABLE IF NOT EXISTS ticket (id SERIAL PRIMARY KEY);\n"
+                                             "INSERT INTO ticket (subject) VALUES ('a story''s own');\n")
+        expect("a story's rewrite of init.sql keeps the day with the data", again.count(seeding.AS_OF + "2026-09-27") == 1)
+        expect("Postgres still reads a seed section that says its day",
+               set(seeding.tables_in(rid)) == {"ticket"} and "('b')" in text)
+
+        # A workspace seeded before the day was written down: the day its seed was last written.
+        keep = root / seeding.SEED_SQL
+        plain = "INSERT INTO ticket (subject) VALUES\n  ('b');\n"
+        init.write_text(seeding.strip_seed_section(text).rstrip() + "\n\n" + seeding.SEED_MARKER + "\n" + plain, encoding="utf-8")
+        keep.write_text(plain, encoding="utf-8")
+        then = dt.datetime(2026, 9, 20, 14, 0, tzinfo=dt.timezone.utc).timestamp()
+        os.utime(keep, (then, then))
+        expect("data older than the record is as of the day it was written", seeding.seed_as_of(rid) == dt.date(2026, 9, 20))
+        expect("bringing the application up to date writes that day into the seed section",
+               seeding.stamp_as_of(rid) == "2026-09-20" and seeding.stamp_as_of(rid) == ""
+               and (seeding.AS_OF + "2026-09-20") in init.read_text(encoding="utf-8")
+               and keep.read_text(encoding="utf-8").startswith(seeding.AS_OF + "2026-09-20"))
+
+        # What a deployed application is told.
+        expect("an application without the kernel has no app.env to be told in", deployment.write_app_env(rid) == [])
+        (root / "backend" / "app" / "kernel").mkdir(parents=True)
+        given = os.environ.pop("APPS_DEMO_AS_OF", None)
+        try:
+            deployment.write_app_env(rid)
+            env = dict(line.split("=", 1) for line in (root / "app.env").read_text(encoding="utf-8").splitlines()
+                       if "=" in line and not line.startswith("#"))
+            expect("a deployed application is told the day its data is as of", env.get("DEMO_AS_OF") == "2026-09-20", str(sorted(env)))
+            os.environ["APPS_DEMO_AS_OF"] = "today"
+            passed = deployment.write_app_env(rid)
+            env = dict(line.split("=", 1) for line in (root / "app.env").read_text(encoding="utf-8").splitlines()
+                       if "=" in line and not line.startswith("#"))
+            expect("an operator's APPS_DEMO_AS_OF is what the application is told instead",
+                   env.get("DEMO_AS_OF") == "today" and "DEMO_AS_OF" in passed, str(env.get("DEMO_AS_OF")))
+        finally:
+            os.environ.pop("APPS_DEMO_AS_OF", None)
+            if given is not None:
+                os.environ["APPS_DEMO_AS_OF"] = given
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
 async def test_design_tokens() -> None:
     """Spectrum 2's tokens in the scaffold: one generated file, and nothing that goes round it."""
     import re
@@ -1360,6 +1427,7 @@ async def main() -> int:
         await test_api(rid)
         await test_portfolio(rid)
         await test_design_tokens()
+        await test_demo_as_of()
     finally:
         settings().plane_api_token = plane_token
         llm.use_transport(None)

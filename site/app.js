@@ -30,6 +30,7 @@
     data_designer: { name: "Data Designer", color: "var(--s2-cyan-900)", initials: "Dd" },
     developer: { name: "Developer", color: "var(--s2-blue-900)", initials: "De" },
     tester: { name: "Tester", color: "var(--s2-magenta-900)", initials: "Te" },
+    acceptance: { name: "Acceptance Tester", color: "var(--s2-cinnamon-900)", initials: "Ac" },
     reviewer: { name: "Reviewer", color: "var(--s2-turquoise-1000)", initials: "Re" },
     release: { name: "Release Mgr", color: "var(--s2-green-900)", initials: "RM" },
     governance: { name: "Governance", color: "var(--s2-yellow-900)", initials: "Go" },
@@ -64,8 +65,8 @@
     { key: "build", label: "Build", gate: "failed_story", icon: "m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16", agents: ["developer", "tester"],
       reads: "One story, the architecture, the routes and tables that exist, the lessons that apply", produces: "Files and a commit per story — checked, repaired up to three times, then smoked against Postgres",
       example: "S2 is green after 0 repair attempt(s)" },
-    { key: "deploy", label: "Deploy", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18", agents: ["release"],
-      reads: "The increment", produces: "The app on its own port, then every screen opened and used in a headless browser and screenshotted; a codebase map",
+    { key: "deploy", label: "Deploy", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18", agents: ["release", "acceptance"],
+      reads: "The increment", produces: "The app on its own port, then every screen opened and used in a headless browser and screenshotted; a codebase map; under the enterprise pack, each story's criteria checked against the running app",
       example: "Checked in a browser: 10 screen(s), all working" },
     { key: "review", label: "Review", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-3.5 9.2 2.3 2.3 4.7-4.8", agents: ["reviewer"],
       reads: "Diff, criteria, reuse plan, and what every screen displayed", produces: "Five weighted scores, findings, blockers — a computed verdict; rework returns to build with the findings",
@@ -87,6 +88,7 @@
     ["data_designer", "coding", "Writes a spec the platform expands into believable demonstration data.", "Write rows or code; repeat a sentence; include ids"],
     ["developer", "coding", "Implements one story inside the scaffold, guided by the UX playbook.", "Go beyond the criteria; edit tests; use the browser's dialogs or fetch()"],
     ["tester", "coding", "Writes its own tests and assumes the code is wrong (full pack).", "Weaken an assertion to make a test pass"],
+    ["acceptance", "coding", "Checks each story's criteria against the running app; it never sees the code (enterprise pack).", "Assert an error message's wording or a whole reply"],
     ["reviewer", "reasoning", "Scores the increment on five weighted dimensions; the verdict is arithmetic.", "Pass work that fails its criteria"],
     ["release", "fast", "Starts the app, and writes release notes a stakeholder can read.", "Use internal component names in the notes"],
   ];
@@ -375,10 +377,10 @@
       groups: [{ x: 230, y: 118, w: 520, h: 258, label: "Orchestrator · FastAPI + LangGraph" }],
       nodes: [
         ["stakeholder", 20, 28, 175, 62, "Stakeholder", "one user", "var(--brand)", "The business stakeholder: the only human seat. Submits a brief, documents and links; answers typed gates; decides the release.", "Browser", ["Sees evidence, not promises: the app is running before the release decision", "Every answer is recorded with an actor"]],
-        ["ui", 260, 28, 200, 62, "Control room", "Next.js · :3000", "var(--s2-blue-900)", "Runs, gates, the running apps, boards, codebase maps, the portfolio and observability — live over a WebSocket.", "Next.js 14 · Tailwind (Spectrum 2 tokens) · Mermaid", ["Home: brief, attachments, the ten agents", "Run page: stage rail, gate, app, traces, activity", "Boards, Codebases, Portfolio, Observability"]],
+        ["ui", 260, 28, 200, 62, "Control room", "Next.js · :3000", "var(--s2-blue-900)", "Runs, gates, the running apps, boards, codebase maps, the portfolio and observability — live over a WebSocket.", "Next.js 14 · Tailwind (Spectrum 2 tokens) · Mermaid", ["Home: brief, attachments, the eight agents a stakeholder meets", "Run page: stage rail, gate, app, traces, activity", "Boards, Codebases, Portfolio, Observability"]],
         ["graph", 250, 152, 230, 60, "Value stream graph", "13 nodes · typed gates", "var(--s2-indigo-900)", "The run as a LangGraph graph, checkpointed in Postgres after every node, so it survives restarts and waits on gates indefinitely.", "LangGraph · Postgres checkpointer", ["Gates are interrupts with a schema and a default", "Every non-deterministic step is memoised: a replay never re-spends a model call"]],
         ["engine", 500, 152, 230, 60, "Engine", "one driver · a queue", "var(--s2-indigo-900)", "Drives one run at a time by default and queues the rest; resumes in-flight runs after a restart.", "asyncio", ["POIESIS_MAX_CONCURRENT_RUNS", "Cancel and retry from the last checkpoint"]],
-        ["agents", 250, 228, 150, 60, "Agents ×10", "schema-bound", "var(--s2-purple-900)", "Ten agents, one prompt each, a typed JSON output decoded against its schema.", "prompts/*.md · agents/schemas.py", ["Thinking on for the judges, off for the writers", "The Developer's prompt includes the UX playbook"]],
+        ["agents", 250, 228, 150, 60, "Agents ×11", "schema-bound", "var(--s2-purple-900)", "Eleven agents, one prompt each, a typed JSON output decoded against its schema.", "prompts/*.md · agents/schemas.py", ["Thinking on for the judges, off for the writers", "The Developer's prompt includes the UX playbook"]],
         ["checks", 415, 228, 150, 60, "Checks", "static · smoke · browser", "var(--s2-green-900)", "Nine layers of verification between the model's code and a person.", "Python AST · Node · Postgres · Playwright", ["Findings go back as instructions naming the file", "A real browser opens and uses every screen"]],
         ["codemap", 580, 228, 150, 60, "Code maps", "ArchiLens", "var(--s2-turquoise-800)", "Every generated codebase drawn: topology, modules by story, data model, request flows.", "ArchiLens 0.2.0 · Mermaid", ["Poiesis supplies the module graph", "The local model writes summaries and flows"]],
         ["gate", 250, 304, 230, 56, "Model gate", "one local call at a time", "var(--s2-orange-800)", "Every model call, from any agent or feature, passes one gate, so the GPU never serves two contexts at once.", "llm.py · native Ollama client", ["Schema-constrained decoding", "Streaming with an idle timeout", "A reply that thinks its budget away is retried without"]],
@@ -676,7 +678,7 @@
     ["SETUP-WINDOWS", "Setup", "Install on a GPU laptop"], ["FIRST-RUN", "First run", "Brief to running app"], ["OPERATIONS", "Operations", "Start, check, repair"],
     ["ARCHITECTURE", "Architecture", "Design positions"], ["AGENTS", "Agents", "Contracts and prompts"], ["CHECKS", "Verification", "Every check, and why"],
     ["ENTERPRISE", "Enterprise", "Sign-in, workflows, audit, rules"], ["CONNECTORS", "Connectors", "Jira, ServiceNow, ERP, mail"], ["FINANCE", "Finance library", "A department, ready to compose"], ["EXECUTIVE", "Executive board", "A department's ideas, live"],
-    ["API", "API", "Script the platform"], ["CODEMAPS", "Code maps", "The ArchiLens integration"], ["PLANE", "Boards", "Plane, self-hosted"], ["CASE-STUDY-DUPEGUARD", "Case study", "One run, honestly"],
+    ["API", "API", "Script the platform"], ["CODEMAPS", "Code maps", "The ArchiLens integration"], ["PLANE", "Boards", "Plane, self-hosted"], ["SPECTRUM", "Design tokens", "Spectrum 2, from one source"], ["CASE-STUDY-DUPEGUARD", "Case study", "One run, honestly"],
   ];
   const docs = $("#docs");
   DOCS.forEach(([file, title, sub]) => docs.append(h("a", { class: "doc reveal", href: `https://github.com/saurabh-oss/poiesis/blob/main/docs/${file}.md` }, h("b", {}, title), h("span", {}, sub))));
