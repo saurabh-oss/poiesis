@@ -139,7 +139,7 @@ export default function Home() {
                 document.getElementById("brief-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
                 setTimeout(() => document.getElementById("title")?.focus({ preventScroll: true }), 450);
               }}
-              className="group inline-flex items-center gap-2 rounded-full bg-signal px-5 py-2.5 text-[14px] font-semibold text-paper shadow-spectrum transition-colors hover:bg-[#0054B6]"
+              className="group inline-flex items-center gap-2 rounded-full bg-signal px-5 py-2.5 text-[14px] font-semibold text-paper shadow-spectrum transition-colors hover:bg-signal-hover"
             >
               Write a brief
               <Icon name="down" size={15} className="transition-transform group-hover:translate-y-0.5" />
@@ -227,7 +227,7 @@ export default function Home() {
               <button
                 onClick={start}
                 disabled={!canStart}
-                className="group inline-flex items-center gap-2 rounded bg-signal px-6 py-2.5 text-[15px] font-semibold text-paper shadow-spectrum transition-colors hover:bg-[#0054B6] disabled:cursor-not-allowed disabled:opacity-40"
+                className="group inline-flex items-center gap-2 rounded bg-signal px-6 py-2.5 text-[15px] font-semibold text-paper shadow-spectrum transition-colors hover:bg-signal-hover disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Start the run
                 <Icon name="arrow" size={16} className="transition-transform group-hover:translate-x-0.5" />

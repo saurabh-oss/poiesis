@@ -13,9 +13,9 @@ function IdeaCard({ idea, index, onSync, busy }: { idea: PlaneIdea; index: numbe
   return (
     <article className="enter group relative flex flex-col overflow-hidden rounded-xl border border-rule bg-paper shadow-spectrum transition hover:-translate-y-0.5 hover:shadow-lg"
              style={{ animationDelay: `${Math.min(index * 50, 600)}ms` }}>
-      <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0265DC] via-[#5258E4] to-[#EB1000] opacity-0 transition group-hover:opacity-100" />
+      <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-signal via-s2-indigo-900 to-brand opacity-0 transition group-hover:opacity-100" />
       <div className="flex items-start gap-3 p-4 pb-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#F5F9FF] font-mono text-[11px] font-semibold text-signal">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-signal-wash font-mono text-[11px] font-semibold text-signal">
           {(idea.project?.identifier ?? idea.title).slice(0, 3).toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
@@ -56,7 +56,7 @@ function IdeaCard({ idea, index, onSync, busy }: { idea: PlaneIdea; index: numbe
           {idea.project ? (
             <>
               <Link href={`/runs/${idea.run_id}/board`}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-signal px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-[#0054B6]">
+                    className="inline-flex items-center gap-1.5 rounded-full bg-signal px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-signal-hover">
                 <Icon name="board" size={13} /> Board
               </Link>
               <a href={idea.project.url} target="_blank" rel="noreferrer"
@@ -66,7 +66,7 @@ function IdeaCard({ idea, index, onSync, busy }: { idea: PlaneIdea; index: numbe
             </>
           ) : (
             <button onClick={() => onSync(idea.run_id)} disabled={busy}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-signal px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-[#0054B6] disabled:opacity-50">
+                    className="inline-flex items-center gap-1.5 rounded-full bg-signal px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-signal-hover disabled:opacity-50">
               <Icon name="upload" size={13} /> Mirror to Plane
             </button>
           )}
@@ -146,7 +146,7 @@ export default function BoardsPage() {
           )}
           {ideas.some((i) => !i.project) && (
             <button onClick={syncAll} disabled={!enabled || syncing}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-signal px-4 py-2 text-[13px] font-medium text-white shadow-spectrum hover:bg-[#0054B6] disabled:opacity-50">
+                    className="inline-flex items-center gap-1.5 rounded-full bg-signal px-4 py-2 text-[13px] font-medium text-white shadow-spectrum hover:bg-signal-hover disabled:opacity-50">
               {syncing ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" /> : <Icon name="upload" size={13} />}
               {syncing ? "Mirroring…" : "Mirror every idea"}
             </button>

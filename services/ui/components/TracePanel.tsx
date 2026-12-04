@@ -15,9 +15,9 @@ const STATUS: Record<string, string> = {
 };
 
 const KIND_TONE: Record<string, string> = {
-  stage: "bg-signal", llm: "bg-[#8A3FD6]", sandbox: "bg-[#C8336E]", checks: "bg-[#0D8A80]",
-  deploy: "bg-[#007A4D]", browser: "bg-[#DA7B11]", git: "bg-[#4F7F12]", jira: "bg-[#0B78B8]",
-  kg: "bg-[#9A6B12]", run: "bg-rule",
+  stage: "bg-signal", llm: "bg-s2-purple-900", sandbox: "bg-s2-magenta-900", checks: "bg-s2-seafoam-900",
+  deploy: "bg-moss", browser: "bg-ochre", git: "bg-s2-celery-900", jira: "bg-s2-cyan-900",
+  kg: "bg-s2-yellow-900", run: "bg-rule",
 };
 
 function tokens(n: number): string {

@@ -37,7 +37,7 @@ is no longer needed, such as a duplicate router or an abandoned screen, return i
 content (`""`) and the platform deletes it.
 
 Read-only, and edits to them are refused: `backend/app/main.py`, `db.py`, `routes.py`,
-`routers/__init__.py`, `routers/examples.py`, `routers/resources.py`, `frontend/app.js`, `ui.js`, `index.html`, `styles.css`,
+`routers/__init__.py`, `routers/examples.py`, `routers/resources.py`, `frontend/app.js`, `ui.js`, `index.html`, `styles.css`, `tokens.css`,
 `screens/index.js`, `screens/example.js`, `docker-compose.yml`, every Dockerfile,
 `nginx.conf`, `conftest.py`, `tests/conftest.py`, `tests/test_scaffold_smoke.py`. The two
 worked examples are there for you to copy, not to edit or delete. They disappear from the

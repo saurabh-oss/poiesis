@@ -1,5 +1,6 @@
 "use client";
 
+import { palette, role } from "@/lib/spectrum-tokens";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api, type Connector, type EnterpriseCatalogue, type Library } from "@/lib/api";
@@ -9,10 +10,10 @@ const LOGO: Record<string, string> = {
   jira: "linear-gradient(135deg,#2684FF,#0052CC)",
   servicenow: "linear-gradient(135deg,#62D84E,#1F8476)",
   plane: "linear-gradient(135deg,#3F76FF,#1A3F99)",
-  email: "linear-gradient(135deg,#E68619,#B35F00)",
+  email: `linear-gradient(135deg,${palette.orange[800]},${palette.orange[1000]})`,
   slack: "linear-gradient(135deg,#E01E5A,#611F69)",
   teams: "linear-gradient(135deg,#7B83EB,#4B53BC)",
-  erp: "linear-gradient(135deg,#0FB5AE,#0A7C77)",
+  erp: `linear-gradient(135deg,${palette.turquoise[800]},${palette.turquoise[1000]})`,
 };
 
 const words = (s: string) => s.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
@@ -36,7 +37,7 @@ function LibraryCard({ lib }: { lib: Library }) {
   ];
   const tab = (key: "rules" | "entities" | "api", label: string) => (
     <button onClick={() => setOpen(open === key ? null : key)}
-            className={`rounded-full border px-3 py-1 text-[12.5px] font-medium transition ${open === key ? "border-signal bg-[#E5F0FE] text-signal" : "border-rule text-graphite hover:border-signal hover:text-signal"}`}>
+            className={`rounded-full border px-3 py-1 text-[12.5px] font-medium transition ${open === key ? "border-signal bg-signal-subtle text-signal" : "border-rule text-graphite hover:border-signal hover:text-signal"}`}>
       {label}
     </button>
   );
@@ -47,7 +48,7 @@ function LibraryCard({ lib }: { lib: Library }) {
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-[17px] font-semibold">{lib.title}</h3>
             {lib.active
-              ? <span className="rounded-full bg-[#E6F6EF] px-2 py-0.5 text-[11px] font-semibold text-[#007A4D]">In the active pack</span>
+              ? <span className="rounded-full bg-moss-wash px-2 py-0.5 text-[11px] font-semibold text-moss">In the active pack</span>
               : <span className="rounded-full bg-mist px-2 py-0.5 text-[11px] font-semibold text-graphite">Available</span>}
           </div>
           <p className="mt-1 text-[12.5px] text-graphite">
@@ -118,8 +119,8 @@ function LibraryCard({ lib }: { lib: Library }) {
 }
 
 const MODE = {
-  live: { label: "Live for apps", cls: "bg-[#E6F6EF] text-[#007A4D]" },
-  sandbox: { label: "Sandbox", cls: "bg-[#F5F9FF] text-signal" },
+  live: { label: "Live for apps", cls: "bg-moss-wash text-moss" },
+  sandbox: { label: "Sandbox", cls: "bg-signal-wash text-signal" },
   off: { label: "Off", cls: "bg-mist text-graphite" },
 } as const;
 
@@ -131,7 +132,7 @@ function ConnectorCard({ c, index }: { c: Connector; index: number }) {
              style={{ animationDelay: `${Math.min(index * 60, 600)}ms` }}>
       <div className="flex items-start gap-3 p-4">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[18px] font-extrabold text-white shadow"
-              style={{ background: LOGO[c.name] ?? "#0265DC" }}>{c.title.slice(0, 1)}</span>
+              style={{ background: LOGO[c.name] ?? role.accent }}>{c.title.slice(0, 1)}</span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <h3 className="text-[15.5px] font-semibold">{c.title}</h3>
@@ -159,7 +160,7 @@ function ConnectorCard({ c, index }: { c: Connector; index: number }) {
                   <td className="py-1.5 text-graphite">
                     {s.label}{s.required ? " · required" : ""}{s.help ? <span className="block text-[11px]">{s.help}</span> : null}
                   </td>
-                  <td className="py-1.5 pl-2 text-right">{s.set ? <span className="text-[#007A4D]">set</span> : <span className="text-graphite">—</span>}</td>
+                  <td className="py-1.5 pl-2 text-right">{s.set ? <span className="text-moss">set</span> : <span className="text-graphite">—</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -181,7 +182,7 @@ export default function EnterprisePage() {
   return (
     <div className="space-y-8">
       {/* A div, not a section: the cards' cursor spotlight (globals.css) would replace its gradient. */}
-      <div className="enter relative overflow-hidden rounded-2xl border border-rule bg-gradient-to-br from-[#0A2D6B] via-[#0265DC] to-[#5258E4] p-7 text-white shadow-spectrum">
+      <div className="enter relative overflow-hidden rounded-2xl border border-rule bg-gradient-to-br from-s2-blue-1300 via-s2-blue-1000 to-s2-indigo-900 p-7 text-white shadow-spectrum">
         <span aria-hidden className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
         <p className="text-[12px] font-semibold uppercase tracking-[.12em] text-white/70">Enterprise pack</p>
         <h1 className="mt-1 max-w-3xl text-[28px] font-semibold leading-tight">Applications an organisation can run its work on</h1>
@@ -201,7 +202,7 @@ export default function EnterprisePage() {
         )}
       </div>
 
-      {error && <p className="rounded-lg border border-[#FFD0CC] bg-[#FFEBE9] p-3 text-[13px] text-[#D31510]">{error}</p>}
+      {error && <p className="rounded-lg border border-rust-line bg-rust-wash p-3 text-[13px] text-rust">{error}</p>}
       {!data && !error && <p className="text-graphite">Loading…</p>}
 
       {data && (
@@ -245,7 +246,7 @@ export default function EnterprisePage() {
           <section className="grid gap-4 lg:grid-cols-2">
             <div className="rounded-xl border border-rule bg-paper p-5 shadow-spectrum">
               <h2 className="text-[16px] font-semibold">Using one in a story</h2>
-              <pre className="mt-3 overflow-x-auto rounded-lg bg-[#0D1321] p-4 font-mono text-[12px] leading-relaxed text-[#D8E2F5]">{`from ..connectors import jira, teams
+              <pre className="mt-3 overflow-x-auto rounded-lg bg-s2-gray-900 p-4 font-mono text-[12px] leading-relaxed text-s2-gray-100">{`from ..connectors import jira, teams
 
 r = jira().create_issue(
     "Checkout fails for EU cards", "14 reports since 09:10",
@@ -287,7 +288,7 @@ teams().post("Known issue raised", r.key,
                         <td className="px-4 py-3"><Link href={`/runs/${a.run_id}`} className="font-medium hover:text-signal">{a.title}</Link>
                           <span className="block font-mono text-[11px] text-graphite">{a.run_id.slice(0, 8)}</span></td>
                         <td>{a.rules}</td><td>{a.workflows}</td><td>{a.roles}</td>
-                        <td>{a.tests.total ? <span className={a.tests.failed ? "text-[#D31510]" : "text-[#007A4D]"}>{a.tests.passed}/{a.tests.total}</span> : "—"}</td>
+                        <td>{a.tests.total ? <span className={a.tests.failed ? "text-rust" : "text-moss"}>{a.tests.passed}/{a.tests.total}</span> : "—"}</td>
                         <td>{a.status}</td>
                         <td className="pr-4 text-right">{a.url && <a href={a.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-signal hover:underline">Open <Icon name="external" size={12} /></a>}</td>
                       </tr>

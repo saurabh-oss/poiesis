@@ -23,6 +23,7 @@ The thing that makes Poiesis different from every "prompt to app" tool is the **
 | [docs/CONNECTORS.md](docs/CONNECTORS.md) | Use, configure and add the reusable Jira, ServiceNow, Plane, e-mail, Slack and Teams connectors |
 | [docs/FINANCE.md](docs/FINANCE.md) | Build finance and procurement applications on the finance library: standard entities and data, tested rules, lifecycles, an insight API, a dashboard kit, an ERP connector; and add the next department |
 | [docs/EXECUTIVE.md](docs/EXECUTIVE.md) | Follow what Poiesis is doing for a department: the executive board, how a run gets its department, the live stream behind it |
+| [docs/SPECTRUM.md](docs/SPECTRUM.md) | Change how everything looks: the Spectrum 2 design tokens, where they come from and what reads them |
 | [docs/CODEMAPS.md](docs/CODEMAPS.md) | Understand the ArchiLens codebase maps |
 | [docs/PLANE.md](docs/PLANE.md) | Set up and understand the Plane boards |
 | [docs/CASE-STUDY-DUPEGUARD.md](docs/CASE-STUDY-DUPEGUARD.md) | Read one full run: what the platform built, what it got wrong, what changed |
@@ -236,7 +237,8 @@ real, or the knowledge graph stays empty and every architecture verdict comes ba
 
 ## The control room
 
-http://localhost:3000, in the Adobe Spectrum look shared by every generated app.
+http://localhost:3000, on the Spectrum 2 design tokens every generated app shares
+([docs/SPECTRUM.md](docs/SPECTRUM.md)).
 
 | Page | What it is for |
 |---|---|
@@ -334,9 +336,9 @@ to 127.0.0.1: they are unauthenticated, model-written code, so they stay off you
 until access control exists. Runs that finished before this existed can be started from
 their run page.
 
-Generated frontends share one design system (`scaffolds/web-app/frontend/styles.css`) —
-color, elevation and motion tokens, dark-mode aware, no external fonts or CDNs, since a
-generated app runs with no internet access. Stories compose it (`panel`, `card`, `badge`,
+Generated frontends share one design system (`scaffolds/web-app/frontend/styles.css`, on the
+Spectrum 2 tokens in `tokens.css`) — colour, elevation and motion tokens, dark-mode aware, no
+external fonts or CDNs, since a generated app runs with no internet access. Stories compose it (`panel`, `card`, `badge`,
 `empty-state`, `spinner`, …) rather than writing their own CSS, so every generated app looks
 like a finished product on day one, not a wireframe.
 
@@ -464,16 +466,18 @@ scripts/                     restart-ollama.ps1, bootstrap.ps1, plane-bootstrap.
                              fetch-model.py, raise-gpu-timeout.ps1
 observability/               Prometheus config, Grafana datasource and dashboard
 scaffolds/web-app/           What every generated app starts from: gateway, api, data, db, UI kit
-                             (ui.js), shell (app.js), design system (styles.css)
+                             (ui.js), shell (app.js), design system (styles.css on tokens.css)
 scaffolds/_overlays/         What a pack lays over it: enterprise (kernel, connectors, platform screens)
                              and finance (the finance library, its dashboard kit, the ERP connector)
 tools/finance/               Compose a finance application without a run; drive the kit and the work screens in a browser
 tools/executive/             Rehearse an idea down the value stream without a model; check the executive board in a browser
+design/spectrum/             Spectrum 2's design data (Adobe's, Apache-2.0) and the role each palette step plays here
+tools/spectrum/              Writes the token files the control room, the scaffold, the site and the orchestrator read
 packs/                       Domain packs: gates, build and review policy, definition of done
                              (packs/ and scaffolds/ exist once, here: the orchestrator's image is
                              built from the repository root and copies them, and the compose file
                              mounts them over that copy so an edit needs no rebuild)
-docs/                        Setup, operations, architecture, agents, checks, API, maps, boards, case study
+docs/                        Setup, operations, architecture, agents, checks, API, design tokens, maps, boards, case study
 workspaces/                  One git repository per run (not committed)
 ```
 

@@ -1,7 +1,7 @@
 /* The finance and procurement dashboard kit. Written by Poiesis, and read-only.
  *
  * Loaded by finance.js the first time a component is drawn. Everything is built on the
- * tokens of styles.css (Spectrum greys, blue accent, semantic and categorical colours),
+ * tokens of styles.css (Spectrum 2's greys, accent, semantic and chart colours),
  * so it follows the light and dark themes without a rule of its own for either.
  * Favourable is green and adverse is red whichever way the number moved.
  */
@@ -128,8 +128,9 @@
 .fin-tip-row { display: flex; justify-content: space-between; gap: 16px; white-space: nowrap; }
 .fin-tip-row i { font-style: normal; opacity: .75; }
 .fin-tip-row b { font-variant-numeric: tabular-nums; }
-.fin-tip-row.fin-good-text b { color: #6fdcaa; }
-.fin-tip-row.fin-bad-text b { color: #ff9a97; }
+/* The tip is the page inverted, so its good and bad are mixed towards the page's own ground. */
+.fin-tip-row.fin-good-text b { color: color-mix(in srgb, var(--ok-2) 60%, var(--bg)); }
+.fin-tip-row.fin-bad-text b { color: color-mix(in srgb, var(--down-2) 60%, var(--bg)); }
 
 .fin-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); }
 .fin-legend-item { display: inline-flex; align-items: center; gap: 6px; }
@@ -170,8 +171,8 @@
 .fin-track { position: relative; display: block; height: 12px; border-radius: 999px; background: var(--surface-3); }
 .fin-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; transition: width 1s var(--ease, ease), left 1s var(--ease, ease); }
 .fin-fill-ok, .fin-fill-info { background: linear-gradient(90deg, var(--accent), var(--info-2)); }
-.fin-fill-warn { background: linear-gradient(90deg, var(--warn-2), #fbbf24); }
-.fin-fill-down { background: linear-gradient(90deg, var(--down-2), #fb7185); }
+.fin-fill-warn { background: linear-gradient(90deg, var(--warn-2), var(--s2-orange-500)); }
+.fin-fill-down { background: linear-gradient(90deg, var(--down-2), var(--s2-red-600)); }
 .fin-committed { border-radius: 0 999px 999px 0; opacity: .75;
   background: repeating-linear-gradient(135deg, var(--accent) 0 3px, transparent 3px 6px); }
 .fin-marker { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); }
@@ -238,7 +239,7 @@
   background: var(--surface-3); color: var(--muted); }
 .fin-chain-role { font-weight: 600; }
 .fin-chain-on { background: var(--accent-wash); }
-.fin-chain-on .fin-chain-dot { background: var(--accent); color: var(--accent-ink); }
+.fin-chain-on .fin-chain-dot { background: var(--s2-accent-fill); color: var(--accent-ink); }
 .fin-chain-on .fin-chain-role { color: var(--accent-hover); }
 .fin-chain-ok .fin-chain-dot { background: var(--ok-2); color: #fff; }
 .fin-chain-down .fin-chain-dot { background: var(--down-2); color: #fff; }

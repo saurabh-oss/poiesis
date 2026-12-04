@@ -1,0 +1,12 @@
+{
+  "_comment": [
+    "The product's own colour: the mark with the initial on it, and the few flourishes that echo it.",
+    "Not a Spectrum token. Change it here and run `python tools/spectrum/tokens.py build`; nothing",
+    "else states it. `color` carries white text (6.3:1); `deep` is its border and pressed state;",
+    "`tint` is the same hue light enough to read on a dark band."
+  ],
+  "name": "dark pink",
+  "color": "#b01f7b",
+  "deep": "#981668",
+  "tint": "#ff94db"
+}

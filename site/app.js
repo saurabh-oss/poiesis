@@ -22,18 +22,18 @@
 
   /* ---------------------------------------------------------------- data */
   const AGENTS = {
-    analyst: { name: "Analyst", color: "#5258E4", initials: "An" },
-    product_owner: { name: "Product Owner", color: "#8A3FD6", initials: "PO" },
-    architect: { name: "Architect", color: "#B130BD", initials: "Ar" },
-    planner: { name: "Planner", color: "#0D8A80", initials: "Pl" },
-    foundation: { name: "Foundation Dev", color: "#4F7F12", initials: "Fd" },
-    data_designer: { name: "Data Designer", color: "#0B78B8", initials: "Dd" },
-    developer: { name: "Developer", color: "#0265DC", initials: "De" },
-    tester: { name: "Tester", color: "#C8336E", initials: "Te" },
-    reviewer: { name: "Reviewer", color: "#1D6F8C", initials: "Re" },
-    release: { name: "Release Mgr", color: "#007A4D", initials: "RM" },
-    governance: { name: "Governance", color: "#9A6B12", initials: "Go" },
-    platform: { name: "Platform", color: "#6E6E6E", initials: "Po" },
+    analyst: { name: "Analyst", color: "var(--s2-indigo-900)", initials: "An" },
+    product_owner: { name: "Product Owner", color: "var(--s2-purple-900)", initials: "PO" },
+    architect: { name: "Architect", color: "var(--s2-fuchsia-900)", initials: "Ar" },
+    planner: { name: "Planner", color: "var(--s2-seafoam-900)", initials: "Pl" },
+    foundation: { name: "Foundation Dev", color: "var(--s2-celery-900)", initials: "Fd" },
+    data_designer: { name: "Data Designer", color: "var(--s2-cyan-900)", initials: "Dd" },
+    developer: { name: "Developer", color: "var(--s2-blue-900)", initials: "De" },
+    tester: { name: "Tester", color: "var(--s2-magenta-900)", initials: "Te" },
+    reviewer: { name: "Reviewer", color: "var(--s2-turquoise-1000)", initials: "Re" },
+    release: { name: "Release Mgr", color: "var(--s2-green-900)", initials: "RM" },
+    governance: { name: "Governance", color: "var(--s2-yellow-900)", initials: "Go" },
+    platform: { name: "Platform", color: "var(--s2-gray-600)", initials: "Po" },
   };
 
   const STAGES = [
@@ -374,27 +374,27 @@
     platform: {
       groups: [{ x: 230, y: 118, w: 520, h: 258, label: "Orchestrator · FastAPI + LangGraph" }],
       nodes: [
-        ["stakeholder", 20, 28, 175, 62, "Stakeholder", "one user", "#eb1000", "The business stakeholder: the only human seat. Submits a brief, documents and links; answers typed gates; decides the release.", "Browser", ["Sees evidence, not promises: the app is running before the release decision", "Every answer is recorded with an actor"]],
-        ["ui", 260, 28, 200, 62, "Control room", "Next.js · :3000", "#0265dc", "Runs, gates, the running apps, boards, codebase maps, the portfolio and observability — live over a WebSocket.", "Next.js 14 · Tailwind (Spectrum) · Mermaid", ["Home: brief, attachments, the ten agents", "Run page: stage rail, gate, app, traces, activity", "Boards, Codebases, Portfolio, Observability"]],
-        ["graph", 250, 152, 230, 60, "Value stream graph", "13 nodes · typed gates", "#5258E4", "The run as a LangGraph graph, checkpointed in Postgres after every node, so it survives restarts and waits on gates indefinitely.", "LangGraph · Postgres checkpointer", ["Gates are interrupts with a schema and a default", "Every non-deterministic step is memoised: a replay never re-spends a model call"]],
-        ["engine", 500, 152, 230, 60, "Engine", "one driver · a queue", "#5258E4", "Drives one run at a time by default and queues the rest; resumes in-flight runs after a restart.", "asyncio", ["POIESIS_MAX_CONCURRENT_RUNS", "Cancel and retry from the last checkpoint"]],
-        ["agents", 250, 228, 150, 60, "Agents ×10", "schema-bound", "#8A3FD6", "Ten agents, one prompt each, a typed JSON output decoded against its schema.", "prompts/*.md · agents/schemas.py", ["Thinking on for the judges, off for the writers", "The Developer's prompt includes the UX playbook"]],
-        ["checks", 415, 228, 150, 60, "Checks", "static · smoke · browser", "#007A4D", "Nine layers of verification between the model's code and a person.", "Python AST · Node · Postgres · Playwright", ["Findings go back as instructions naming the file", "A real browser opens and uses every screen"]],
-        ["codemap", 580, 228, 150, 60, "Code maps", "ArchiLens", "#0FB5AE", "Every generated codebase drawn: topology, modules by story, data model, request flows.", "ArchiLens 0.2.0 · Mermaid", ["Poiesis supplies the module graph", "The local model writes summaries and flows"]],
-        ["gate", 250, 304, 230, 56, "Model gate", "one local call at a time", "#F68511", "Every model call, from any agent or feature, passes one gate, so the GPU never serves two contexts at once.", "llm.py · native Ollama client", ["Schema-constrained decoding", "Streaming with an idle timeout", "A reply that thinks its budget away is retried without"]],
-        ["telemetry", 500, 304, 230, 56, "Telemetry", "spans · traces · metrics", "#1D6F8C", "Every model call kept with prompt and reply; every stage, sandbox run and deploy timed.", "OpenTelemetry · Prometheus client", ["A run's cost is a query", "Traces to Jaeger, metrics to Prometheus"]],
+        ["stakeholder", 20, 28, 175, 62, "Stakeholder", "one user", "var(--brand)", "The business stakeholder: the only human seat. Submits a brief, documents and links; answers typed gates; decides the release.", "Browser", ["Sees evidence, not promises: the app is running before the release decision", "Every answer is recorded with an actor"]],
+        ["ui", 260, 28, 200, 62, "Control room", "Next.js · :3000", "var(--s2-blue-900)", "Runs, gates, the running apps, boards, codebase maps, the portfolio and observability — live over a WebSocket.", "Next.js 14 · Tailwind (Spectrum 2 tokens) · Mermaid", ["Home: brief, attachments, the ten agents", "Run page: stage rail, gate, app, traces, activity", "Boards, Codebases, Portfolio, Observability"]],
+        ["graph", 250, 152, 230, 60, "Value stream graph", "13 nodes · typed gates", "var(--s2-indigo-900)", "The run as a LangGraph graph, checkpointed in Postgres after every node, so it survives restarts and waits on gates indefinitely.", "LangGraph · Postgres checkpointer", ["Gates are interrupts with a schema and a default", "Every non-deterministic step is memoised: a replay never re-spends a model call"]],
+        ["engine", 500, 152, 230, 60, "Engine", "one driver · a queue", "var(--s2-indigo-900)", "Drives one run at a time by default and queues the rest; resumes in-flight runs after a restart.", "asyncio", ["POIESIS_MAX_CONCURRENT_RUNS", "Cancel and retry from the last checkpoint"]],
+        ["agents", 250, 228, 150, 60, "Agents ×10", "schema-bound", "var(--s2-purple-900)", "Ten agents, one prompt each, a typed JSON output decoded against its schema.", "prompts/*.md · agents/schemas.py", ["Thinking on for the judges, off for the writers", "The Developer's prompt includes the UX playbook"]],
+        ["checks", 415, 228, 150, 60, "Checks", "static · smoke · browser", "var(--s2-green-900)", "Nine layers of verification between the model's code and a person.", "Python AST · Node · Postgres · Playwright", ["Findings go back as instructions naming the file", "A real browser opens and uses every screen"]],
+        ["codemap", 580, 228, 150, 60, "Code maps", "ArchiLens", "var(--s2-turquoise-800)", "Every generated codebase drawn: topology, modules by story, data model, request flows.", "ArchiLens 0.2.0 · Mermaid", ["Poiesis supplies the module graph", "The local model writes summaries and flows"]],
+        ["gate", 250, 304, 230, 56, "Model gate", "one local call at a time", "var(--s2-orange-800)", "Every model call, from any agent or feature, passes one gate, so the GPU never serves two contexts at once.", "llm.py · native Ollama client", ["Schema-constrained decoding", "Streaming with an idle timeout", "A reply that thinks its budget away is retried without"]],
+        ["telemetry", 500, 304, 230, 56, "Telemetry", "spans · traces · metrics", "var(--s2-turquoise-1000)", "Every model call kept with prompt and reply; every stage, sandbox run and deploy timed.", "OpenTelemetry · Prometheus client", ["A run's cost is a query", "Traces to Jaeger, metrics to Prometheus"]],
         ["ollama", 20, 176, 175, 72, "Ollama", "qwen3.6 35B-A3B · GPU", "#76b900", "The models, on the host GPU: reasoning, coding and fast roles, embeddings and vision.", "Ollama · Qwen3.6 35B-A3B · nomic-embed · gemma4", ["Mixture of experts: 3B active of 35B", "Started by restart-ollama.ps1 with 1.5 GB kept for the display"]],
-        ["plane", 790, 28, 190, 60, "Plane", "a board per idea", "#4046CA", "Every idea its own project: epics as modules, stories as work items, the sprint as a cycle; cards move as stories pass.", "Plane v1.4.2, self-hosted", ["Never stops a run; never duplicates", "Jira Cloud mirrored the same way when configured"]],
-        ["git", 790, 108, 190, 60, "Git remote", "branch · tag · PR", "#6E6E6E", "Branch run/<id> pushed after the scaffold and every story; a tag and a pull request at release.", "GitPython · GitHub API", ["One repository per product by default"]],
-        ["observ", 790, 188, 190, 60, "Jaeger · Grafana", "Prometheus", "#DE3D82", "The long history: trace trees per run, and a provisioned platform dashboard.", "Jaeger · Prometheus · Grafana", ["The console's Observability page reads the same records"]],
-        ["indexer", 790, 300, 190, 60, "Indexer", "repos → graph", "#B130BD", "Scans your existing repositories into components, capabilities and technologies.", "tree-sitter · GitPython", ["Reuse can only be as good as the portfolio indexed"]],
+        ["plane", 790, 28, 190, 60, "Plane", "a board per idea", "var(--s2-indigo-1000)", "Every idea its own project: epics as modules, stories as work items, the sprint as a cycle; cards move as stories pass.", "Plane v1.4.2, self-hosted", ["Never stops a run; never duplicates", "Jira Cloud mirrored the same way when configured"]],
+        ["git", 790, 108, 190, 60, "Git remote", "branch · tag · PR", "var(--s2-gray-600)", "Branch run/<id> pushed after the scaffold and every story; a tag and a pull request at release.", "GitPython · GitHub API", ["One repository per product by default"]],
+        ["observ", 790, 188, 190, 60, "Jaeger · Grafana", "Prometheus", "var(--s2-magenta-800)", "The long history: trace trees per run, and a provisioned platform dashboard.", "Jaeger · Prometheus · Grafana", ["The console's Observability page reads the same records"]],
+        ["indexer", 790, 300, 190, 60, "Indexer", "repos → graph", "var(--s2-fuchsia-900)", "Scans your existing repositories into components, capabilities and technologies.", "tree-sitter · GitPython", ["Reuse can only be as good as the portfolio indexed"]],
         ["postgres", 20, 416, 175, 64, "Postgres", "checkpoints · traces", "#336791", "Runs, artifacts, gates, events, checkpoints, model calls and spans.", "Postgres 16", ["Artifacts are JSON columns", "Checkpoints make gates durable"]],
         ["redis", 210, 416, 140, 64, "Redis", "live events", "#D82C20", "Agent narration fans out to every open run page.", "Redis pub/sub · WebSocket", []],
         ["neo4j", 365, 416, 180, 64, "Neo4j", "portfolio graph", "#018BFF", "Projects, components, capabilities, decisions, stories, lessons and reuse edges.", "Neo4j 5 · full-text", ["The Architect must ask it before designing"]],
         ["qdrant", 560, 416, 170, 64, "Qdrant", "recall by meaning", "#DC244C", "The same knowledge, embedded, so recall works by meaning as well as by word.", "Qdrant · nomic-embed-text", []],
         ["sandbox", 20, 530, 220, 64, "Docker sandbox", "throwaway · no network", "#2496ED", "Generated code never runs in the orchestrator: throwaway containers with capped memory, CPU, pids and time.", "Docker via the socket", ["A sibling container, so the host path is configured and proved"]],
-        ["workspace", 255, 530, 200, 64, "Workspace", "a git repo per run", "#6E6E6E", "Every run's code in its own repository; commits are the build's audit trail.", "git", ["One commit per story and repair"]],
-        ["apps", 470, 530, 260, 64, "Generated apps", "gateway · api · data · db", "#0265dc", "Each run's app as its own Compose project on 127.0.0.1:81xx, restored after a reboot.", "Docker Compose · nginx · FastAPI · Postgres", ["See the 'A generated app' view"]],
+        ["workspace", 255, 530, 200, 64, "Workspace", "a git repo per run", "var(--s2-gray-600)", "Every run's code in its own repository; commits are the build's audit trail.", "git", ["One commit per story and repair"]],
+        ["apps", 470, 530, 260, 64, "Generated apps", "gateway · api · data · db", "var(--s2-blue-900)", "Each run's app as its own Compose project on 127.0.0.1:81xx, restored after a reboot.", "Docker Compose · nginx · FastAPI · Postgres", ["See the 'A generated app' view"]],
       ],
       edges: [["stakeholder", "ui"], ["ui", "graph", "flow"], ["graph", "engine"], ["graph", "agents"], ["agents", "gate", "flow"], ["gate", "ollama", "flow"],
         ["graph", "plane"], ["graph", "git"], ["telemetry", "observ", "flow"], ["engine", "postgres"], ["engine", "redis", "flow"], ["redis", "ui"],
@@ -403,22 +403,22 @@
     app: {
       groups: [{ x: 240, y: 130, w: 560, h: 380, label: "One Compose project per run" }],
       nodes: [
-        ["visitor", 30, 280, 170, 70, "Visitor", "a browser", "#eb1000", "Opens the app on 127.0.0.1 — model-written code stays off the network until access control exists.", "Any modern browser", []],
-        ["gateway", 270, 270, 200, 90, "Gateway", "nginx · the UI · /api", "#222222", "Serves the screens, routes /api to the api service, and falls back to the data service when the api is down. Resolves services per request.", "nginx · resolver 127.0.0.11", ["Waits for the database and data service, not for the api", "restart: unless-stopped"]],
-        ["api", 560, 160, 220, 80, "api service", "story endpoints + data API", "#4046CA", "The story routers plus the generic data API. A router that fails to import is left out and reported, instead of taking the api down.", "FastAPI · SQLAlchemy", ["/api/platform/modules lists broken modules", "Story paths win over generic ones"]],
-        ["data", 560, 400, 220, 80, "data service", "generic data API only", "#7E84FA", "No story code at all: every table served for list, read, create, update and delete, so screens keep their data even when a story breaks.", "FastAPI (app.data_main)", ["?q=, ?column=value, ?sort=-column, paging", "A filter on a missing column is a 422"]],
-        ["db", 850, 270, 130, 90, "Postgres", "seeded from init.sql", "#F68511", "The schema and the demonstration data, loaded once on a fresh volume.", "Postgres 16", ["A fresh deploy resets a demo"]],
-        ["shell", 270, 150, 200, 70, "Shell & UI kit", "platform-owned", "#0265dc", "Navigation, command palette, themes, skeletons, and the components every screen composes: stats, charts, tables with drawers, boards, dialogs.", "app.js · ui.js · styles.css", ["The Developer composes; it does not draw"]],
-        ["probe", 270, 420, 200, 70, "Browser check", "opens and uses every screen", "#007A4D", "After every deploy: every screen opened, a row opened, tabs switched, 'New…' pressed; errors and screenshots recorded.", "Playwright · Chromium", []],
+        ["visitor", 30, 280, 170, 70, "Visitor", "a browser", "var(--brand)", "Opens the app on 127.0.0.1 — model-written code stays off the network until access control exists.", "Any modern browser", []],
+        ["gateway", 270, 270, 200, 90, "Gateway", "nginx · the UI · /api", "var(--s2-gray-800)", "Serves the screens, routes /api to the api service, and falls back to the data service when the api is down. Resolves services per request.", "nginx · resolver 127.0.0.11", ["Waits for the database and data service, not for the api", "restart: unless-stopped"]],
+        ["api", 560, 160, 220, 80, "api service", "story endpoints + data API", "var(--s2-indigo-1000)", "The story routers plus the generic data API. A router that fails to import is left out and reported, instead of taking the api down.", "FastAPI · SQLAlchemy", ["/api/platform/modules lists broken modules", "Story paths win over generic ones"]],
+        ["data", 560, 400, 220, 80, "data service", "generic data API only", "var(--s2-indigo-800)", "No story code at all: every table served for list, read, create, update and delete, so screens keep their data even when a story breaks.", "FastAPI (app.data_main)", ["?q=, ?column=value, ?sort=-column, paging", "A filter on a missing column is a 422"]],
+        ["db", 850, 270, 130, 90, "Postgres", "seeded from init.sql", "var(--s2-orange-800)", "The schema and the demonstration data, loaded once on a fresh volume.", "Postgres 16", ["A fresh deploy resets a demo"]],
+        ["shell", 270, 150, 200, 70, "Shell & UI kit", "platform-owned", "var(--s2-blue-900)", "Navigation, command palette, themes, skeletons, and the components every screen composes: stats, charts, tables with drawers, boards, dialogs.", "app.js · ui.js · styles.css", ["The Developer composes; it does not draw"]],
+        ["probe", 270, 420, 200, 70, "Browser check", "opens and uses every screen", "var(--s2-green-900)", "After every deploy: every screen opened, a row opened, tabs switched, 'New…' pressed; errors and screenshots recorded.", "Playwright · Chromium", []],
       ],
       edges: [["visitor", "gateway", "flow"], ["gateway", "api", "flow"], ["gateway", "data"], ["api", "db", "flow"], ["data", "db"], ["shell", "gateway"], ["probe", "gateway", "flow"]],
     },
     loop: { loop: true, nodes: [
-      ["run", "A run", "brief → app", "#0265dc", "A brief goes through the value stream to a verified increment.", ["Stories, decisions and outcomes recorded as it goes"]],
-      ["harvest", "Harvest", "what it built and learned", "#0D8A80", "Capabilities, technologies, stories, architecture decisions and the outcome go back into the graph.", ["One lesson per failed or repaired story"]],
+      ["run", "A run", "brief → app", "var(--s2-blue-900)", "A brief goes through the value stream to a verified increment.", ["Stories, decisions and outcomes recorded as it goes"]],
+      ["harvest", "Harvest", "what it built and learned", "var(--s2-seafoam-900)", "Capabilities, technologies, stories, architecture decisions and the outcome go back into the graph.", ["One lesson per failed or repaired story"]],
       ["graph", "Graph + vectors", "by word and by meaning", "#018BFF", "Neo4j holds the structure; Qdrant the same knowledge by meaning.", ["Your indexed portfolio is already there"]],
-      ["recall", "Recall", "before any design", "#8A3FD6", "The Architect must query what exists before it designs; the Developer is shown the lessons that apply before it writes.", ["Reuse verdicts: reuse, extend, or build new with a rationale"]],
-      ["better", "A better next run", "reuse compounds", "#eb1000", "Build quality and reuse quality both compound with usage — the part a competitor cannot copy with better prompts.", []],
+      ["recall", "Recall", "before any design", "var(--s2-purple-900)", "The Architect must query what exists before it designs; the Developer is shown the lessons that apply before it writes.", ["Reuse verdicts: reuse, extend, or build new with a rationale"]],
+      ["better", "A better next run", "reuse compounds", "var(--brand)", "Build quality and reuse quality both compound with usage — the part a competitor cannot copy with better prompts.", []],
     ] },
   };
 
@@ -652,9 +652,9 @@
 
   /* ---------------------------------------------------------------- the run's timeline */
   const GANTT = [
-    ["Planning", 0, 9.4, "#5258E4", "9 min"], ["Foundation", 9.4, 47.8, "#0D8A80", "38 min"], ["Build", 47.8, 84.7, "#0265DC", "37 min"],
-    ["API smoke", 84.7, 91.5, "#F68511", "7 min"], ["Deploy + browser", 91.5, 91.9, "#007A4D", "< 1"], ["Review", 91.9, 94.4, "#1D6F8C", "3 min"],
-    ["Rework round", 94.4, 107.6, "#DE3D82", "13 min"], ["Deploy + browser", 107.6, 108, "#007A4D", "< 1"], ["Review", 108, 111.6, "#1D6F8C", "4 min"],
+    ["Planning", 0, 9.4, "var(--s2-indigo-900)", "9 min"], ["Foundation", 9.4, 47.8, "var(--s2-seafoam-900)", "38 min"], ["Build", 47.8, 84.7, "var(--s2-blue-900)", "37 min"],
+    ["API smoke", 84.7, 91.5, "var(--s2-orange-800)", "7 min"], ["Deploy + browser", 91.5, 91.9, "var(--s2-green-900)", "< 1"], ["Review", 91.9, 94.4, "var(--s2-turquoise-1000)", "3 min"],
+    ["Rework round", 94.4, 107.6, "var(--s2-magenta-800)", "13 min"], ["Deploy + browser", 107.6, 108, "var(--s2-green-900)", "< 1"], ["Review", 108, 111.6, "var(--s2-turquoise-1000)", "4 min"],
   ];
   const rows = $("#ganttRows");
   GANTT.forEach(([label, a, b, color, dur], i) => rows.append(h("div", { class: "g-row" },
@@ -665,8 +665,8 @@
   /* ---------------------------------------------------------------- stack and docs */
   const STACK = [
     ["Orchestration", [["FastAPI", "#009688"], ["LangGraph", "#1C3C3C"], ["Postgres", "#336791"], ["Redis", "#D82C20"], ["asyncio", "#3776AB"]]],
-    ["Models", [["Ollama", "#76b900"], ["Qwen3.6 35B-A3B", "#5258E4"], ["nomic-embed-text", "#0FB5AE"], ["gemma4 (vision)", "#4285F4"], ["LiteLLM (hosted)", "#8A3FD6"]]],
-    ["Knowledge & code", [["Neo4j", "#018BFF"], ["Qdrant", "#DC244C"], ["tree-sitter", "#6E6E6E"], ["ArchiLens", "#0FB5AE"], ["GitPython", "#F05032"]]],
+    ["Models", [["Ollama", "#76b900"], ["Qwen3.6 35B-A3B", "var(--s2-indigo-900)"], ["nomic-embed-text", "var(--s2-turquoise-800)"], ["gemma4 (vision)", "#4285F4"], ["LiteLLM (hosted)", "var(--s2-purple-900)"]]],
+    ["Knowledge & code", [["Neo4j", "#018BFF"], ["Qdrant", "#DC244C"], ["tree-sitter", "var(--s2-gray-600)"], ["ArchiLens", "var(--s2-turquoise-800)"], ["GitPython", "#F05032"]]],
     ["Delivery & insight", [["Docker", "#2496ED"], ["Playwright", "#2EAD33"], ["Next.js", "#111111"], ["Plane", "#3F76FF"], ["OpenTelemetry", "#F5A800"], ["Prometheus · Grafana", "#E6522C"]]],
   ];
   const sg = $("#stackGroups");

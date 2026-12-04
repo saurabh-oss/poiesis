@@ -1,5 +1,6 @@
 "use client";
 
+import { palette, role } from "@/lib/spectrum-tokens";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -20,10 +21,10 @@ import { Sparkline } from "@/components/charts";
  */
 
 const TONE: Record<Tone, { text: string; soft: string; dot: string; hex: string }> = {
-  good: { text: "text-moss", soft: "bg-moss/10 text-moss", dot: "bg-moss", hex: "#007A4D" },
-  notice: { text: "text-ochre", soft: "bg-ochre/10 text-ochre", dot: "bg-ochre", hex: "#DA7B11" },
-  bad: { text: "text-rust", soft: "bg-rust/10 text-rust", dot: "bg-rust", hex: "#D31510" },
-  info: { text: "text-signal", soft: "bg-signal/10 text-signal", dot: "bg-signal", hex: "#0265DC" },
+  good: { text: "text-moss", soft: "bg-moss/10 text-moss", dot: "bg-moss", hex: role.positive },
+  notice: { text: "text-ochre", soft: "bg-ochre/10 text-ochre", dot: "bg-ochre", hex: role.notice },
+  bad: { text: "text-rust", soft: "bg-rust/10 text-rust", dot: "bg-rust", hex: role.negative },
+  info: { text: "text-signal", soft: "bg-signal/10 text-signal", dot: "bg-signal", hex: role.accent },
 };
 const STATUS: Record<string, { label: string; pill: string; bar: string }> = {
   running: { label: "building", pill: "bg-signal/10 text-signal", bar: "bg-signal" },
@@ -244,12 +245,12 @@ function Delivery({ board }: { board: ExecutiveBoard }) {
         </div>
         {scored.length > 1 && (
           <svg className="chart-fade pointer-events-none absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d={line} fill="none" stroke="#F68511" strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+            <path d={line} fill="none" stroke={palette.orange[800]} strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           </svg>
         )}
         {scored.map((w) => (
           <span key={w.i} title={`${d.weeks[w.i].label}: ${w.score} of 100`}
-                className="absolute h-2 w-2 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-paper bg-[#F68511]"
+                className="absolute h-2 w-2 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-paper bg-s2-orange-800"
                 style={{ left: `${(w.i + 0.5) * step}%`, bottom: `${w.score}%` }} />
         ))}
       </div>
@@ -450,7 +451,7 @@ export default function ExecutivePage() {
                         </div>
                         <p className="exec-clamp mt-1 text-[12.5px] leading-snug text-graphite">{d.question}</p>
                         <div className="mt-2 flex items-center gap-2">
-                          <Link href={`/runs/${d.run_id}`} className="rounded bg-signal px-3 py-1 text-[12px] font-medium text-white hover:bg-[#0054B6]">Decide</Link>
+                          <Link href={`/runs/${d.run_id}`} className="rounded bg-signal px-3 py-1 text-[12px] font-medium text-white hover:bg-signal-hover">Decide</Link>
                           {d.url && d.kind === "approve_release" && (
                             <a href={d.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded border border-rule bg-paper px-3 py-1 text-[12px] font-medium hover:bg-mist">
                               Try it <Icon name="external" size={11} />
@@ -579,7 +580,7 @@ export default function ExecutivePage() {
             <Card title="Delivery" id="delivery"
                   right={<><span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-signal/35" />started</span>
                     <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-moss" />released</span>
-                    <span className="inline-flex items-center gap-1"><span className="h-0.5 w-3 rounded bg-[#F68511]" />quality</span></>}>
+                    <span className="inline-flex items-center gap-1"><span className="h-0.5 w-3 rounded bg-s2-orange-800" />quality</span></>}>
               <Delivery board={board} />
             </Card>
 
@@ -594,7 +595,7 @@ export default function ExecutivePage() {
                         <span className="ml-auto shrink-0 font-mono text-[11px] text-graphite">{r.calls} calls · {figure(r.seconds / 3600, "hours")}</span>
                       </div>
                       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-mist">
-                        <div className="bar-grow h-full rounded-full bg-gradient-to-r from-[#0265DC] to-[#7E84FA]"
+                        <div className="bar-grow h-full rounded-full bg-gradient-to-r from-signal to-s2-indigo-700"
                              style={{ width: `${Math.max(2, (r.seconds / (board.effort.by_run[0].seconds || 1)) * 100)}%`, animationDelay: `${i * 60}ms` }} />
                       </div>
                     </li>

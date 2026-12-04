@@ -27,7 +27,7 @@ export default function DomainCard({ runId, active }: { runId: string; active: b
         <Icon name="check" size={14} className="text-signal" />
         <p className="text-[13px] font-medium">Business logic</p>
         <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-          !d.imports ? "bg-[#FFEBE9] text-[#D31510]" : t.failed ? "bg-[#FFF4E5] text-[#B35F00]" : "bg-[#E6F6EF] text-[#007A4D]"}`}>
+          !d.imports ? "bg-rust-wash text-rust" : t.failed ? "bg-ochre-wash text-ochre" : "bg-moss-wash text-moss"}`}>
           {!d.imports ? "did not import" : t.total ? `${t.passed}/${t.total} rule tests` : "no tests"}
         </span>
       </div>
@@ -42,12 +42,12 @@ export default function DomainCard({ runId, active }: { runId: string; active: b
       <ul className="divide-y divide-rule">
         {rules.map((r) => (
           <li key={r.id} className="flex items-start gap-2 px-4 py-2">
-            <span className="mt-0.5 shrink-0 rounded bg-[#F5F9FF] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-signal">{r.id}</span>
+            <span className="mt-0.5 shrink-0 rounded bg-signal-wash px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-signal">{r.id}</span>
             <span className="min-w-0 flex-1 text-[12.5px] leading-snug">{r.title}
               <span className="block text-[10.5px] text-graphite">{r.kind}{r.source ? ` · ${r.source}` : ""}</span></span>
             {untested.has(r.id)
-              ? <span title="No test is named after this rule" className="mt-0.5 text-[10.5px] text-[#B35F00]">untested</span>
-              : <Icon name="check" size={12} className="mt-1 text-[#007A4D]" />}
+              ? <span title="No test is named after this rule" className="mt-0.5 text-[10.5px] text-ochre">untested</span>
+              : <Icon name="check" size={12} className="mt-1 text-moss" />}
           </li>
         ))}
       </ul>
@@ -72,7 +72,7 @@ export default function DomainCard({ runId, active }: { runId: string; active: b
         </div>
       )}
       {d.problems?.length > 0 && (
-        <p className="border-t border-rule px-4 py-2 text-[11.5px] text-[#B35F00]">{d.problems.length} problem(s) remained after the domain stage</p>
+        <p className="border-t border-rule px-4 py-2 text-[11.5px] text-ochre">{d.problems.length} problem(s) remained after the domain stage</p>
       )}
     </div>
   );

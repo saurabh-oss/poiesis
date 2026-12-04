@@ -1,5 +1,6 @@
 "use client";
 
+import { palette, role } from "@/lib/spectrum-tokens";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { api, type DeepHealth, type Summary } from "@/lib/api";
@@ -22,8 +23,8 @@ function ago(iso: string | undefined, now: number): string {
 }
 
 const KIND_COLOR: Record<string, string> = {
-  stage: "#0265DC", llm: "#4046CA", run: "#7E84FA", checks: "#0FB5AE", deploy: "#F68511",
-  browser: "#DE3D82", sandbox: "#72E06A", kg: "#7326D3", git: "#8E8E8E",
+  stage: role.accent, llm: palette.indigo[900], run: palette.indigo[700], checks: palette.turquoise[800], deploy: palette.orange[800],
+  browser: palette.magenta[800], sandbox: palette.celery[700], kg: palette.purple[900], git: palette.gray[500],
 };
 const KIND_NOTE: Record<string, string> = {
   stage: "pipeline stages end to end", llm: "local model calls", run: "whole runs", checks: "platform checks",
@@ -41,7 +42,7 @@ function Kpi({ label, children, hint, spark, color, delay, icon }: {
   return (
     <div className="enter spot relative overflow-hidden rounded-xl border border-rule bg-paper p-4 shadow-spectrum" style={{ animationDelay: `${delay}ms` }}>
       <div className="flex items-center gap-2 text-[12px] text-graphite">
-        <span className="grid h-6 w-6 place-items-center rounded-md" style={{ background: `${color ?? "#0265DC"}14`, color: color ?? "#0265DC" }}>
+        <span className="grid h-6 w-6 place-items-center rounded-md" style={{ background: `${color ?? role.accent}14`, color: color ?? role.accent }}>
           <Icon name={icon} size={13} />
         </span>
         {label}
@@ -107,7 +108,7 @@ export default function ObservabilityPage() {
     .map(([k, v]) => {
       const info = agent(k);
       // Agents outside the cast (ArchiLens, the Data Designer) get a colour of their own, not grey.
-      return { key: k, info: info.color === "#6E6E6E" ? { ...info, color: colorFor(k), name: info.name.replace(/^\w/, (c) => c.toUpperCase()) } : info, ...v };
+      return { key: k, info: info.color === role["text-muted"] ? { ...info, color: colorFor(k), name: info.name.replace(/^\w/, (c) => c.toUpperCase()) } : info, ...v };
     })
     .sort((a, b) => b.seconds - a.seconds), [u]);
   const errorsByRun = useMemo(() => {
@@ -174,7 +175,7 @@ export default function ObservabilityPage() {
               <div className="min-w-0 flex-1">
                 <p className="flex items-center text-[12.5px] font-medium">{c.name}<span className="ml-auto font-mono text-[11px] font-normal text-graphite">{c.ms}ms</span></p>
                 <div className="mt-1 h-1 overflow-hidden rounded-full bg-mist">
-                  <div className="bar-grow h-full rounded-full" style={{ width: `${Math.min(100, (c.ms / 200) * 100)}%`, background: c.ms > 150 ? "#E68619" : "#0FB5AE" }} />
+                  <div className="bar-grow h-full rounded-full" style={{ width: `${Math.min(100, (c.ms / 200) * 100)}%`, background: c.ms > 150 ? role["notice-visual"] : palette.turquoise[800] }} />
                 </div>
                 <p className="mt-0.5 truncate text-[11px] text-graphite">{c.detail}</p>
               </div>
@@ -190,24 +191,24 @@ export default function ObservabilityPage() {
       {summary && u && (
         <>
           <section className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <Kpi label="Model calls" icon="spark" delay={60} color="#0265DC" spark={series.map((s) => s.calls)}
+            <Kpi label="Model calls" icon="spark" delay={60} color={role.accent} spark={series.map((s) => s.calls)}
                  hint={<>{u.errors ? <span className="text-rust">{u.errors} failed</span> : "none failed"} · {u.truncated} truncated</>}>
               <CountUp value={u.calls} />
             </Kpi>
-            <Kpi label="Tokens written" icon="file" delay={100} color="#4046CA" spark={series.map((s) => s.tokens)}
+            <Kpi label="Tokens written" icon="file" delay={100} color={palette.indigo[900]} spark={series.map((s) => s.tokens)}
                  hint={`${tokens(u.prompt_tokens)} read`}>
               <CountUp value={u.completion_tokens} format={tokens} />
             </Kpi>
-            <Kpi label="Model time" icon="clock" delay={140} color="#7E84FA" spark={series.map((s) => s.seconds)}
+            <Kpi label="Model time" icon="clock" delay={140} color={palette.indigo[700]} spark={series.map((s) => s.seconds)}
                  hint={`${u.tokens_per_second} tokens/s average`}>
               {formatDuration(u.model_seconds * 1000) || "0s"}
             </Kpi>
-            <Kpi label="Response time" icon="flask" delay={180} color="#0FB5AE"
+            <Kpi label="Response time" icon="flask" delay={180} color={palette.turquoise[800]}
                  hint={act ? `p90 ${act.latency.p90}s · p99 ${act.latency.p99}s` : undefined}>
               {act ? <><CountUp value={act.latency.p50} format={(n) => n.toFixed(1)} /><span className="text-[15px] text-graphite">s median</span></> : "—"}
             </Kpi>
             <div className="enter flex items-center gap-3 rounded-xl border border-rule bg-paper p-4 shadow-spectrum" style={{ animationDelay: "220ms" }}>
-              <Ring value={act?.gpu_busy_pct ?? 0} color="#F68511" size={70} label="GPU busy" />
+              <Ring value={act?.gpu_busy_pct ?? 0} color={palette.orange[800]} size={70} label="GPU busy" />
               <div>
                 <p className="text-[12px] text-graphite">GPU busy</p>
                 <p className="text-[12px] leading-snug text-graphite">share of the window the local model was answering</p>
@@ -215,7 +216,7 @@ export default function ObservabilityPage() {
             </div>
             <div className="enter flex items-center gap-3 rounded-xl border border-rule bg-paper p-4 shadow-spectrum" style={{ animationDelay: "260ms" }}>
               <span className={`grid h-12 w-12 place-items-center rounded-full text-[18px] font-semibold ${summary.engine.active.length ? "bg-signal text-white agent-live" : "bg-mist text-graphite"}`}
-                    style={{ ["--agent" as any]: "#0265DC", ["--agent-glow" as any]: "#0265DC55" }}>
+                    style={{ ["--agent" as any]: role.accent, ["--agent-glow" as any]: `${role.accent}55` }}>
                 {summary.engine.active.length}
               </span>
               <div>
@@ -231,7 +232,7 @@ export default function ObservabilityPage() {
                   right={<span className="flex items-center gap-3 text-[11.5px] text-graphite">
                     <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-signal" />calls</span>
                     <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-rust" />failed</span>
-                    <span className="inline-flex items-center gap-1"><span className="h-0.5 w-3 rounded bg-[#F68511]" />tokens</span>
+                    <span className="inline-flex items-center gap-1"><span className="h-0.5 w-3 rounded bg-s2-orange-800" />tokens</span>
                   </span>}>
               <div className="px-4 pb-3 pt-4">
                 {series.some((s) => s.calls) ? (
@@ -298,7 +299,7 @@ export default function ObservabilityPage() {
                     </div>
                     <div className="mt-1.5 flex items-center gap-2">
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-mist">
-                        <div className="bar-grow h-full rounded-full bg-gradient-to-r from-[#0265DC] to-[#7E84FA]" style={{ width: `${(r.model_seconds / maxRun) * 100}%` }} />
+                        <div className="bar-grow h-full rounded-full bg-gradient-to-r from-signal to-s2-indigo-700" style={{ width: `${(r.model_seconds / maxRun) * 100}%` }} />
                       </div>
                       <span className="w-[56px] text-right font-mono text-[11px]">{formatDuration(r.model_seconds * 1000)}</span>
                     </div>
@@ -367,7 +368,7 @@ export default function ObservabilityPage() {
                     </div>
                   ))}
                   <div className="flex flex-wrap gap-1.5 text-[11px]">
-                    <span className="rounded-full bg-[#F5F9FF] px-2 py-0.5 text-signal">{summary.models.profile} profile</span>
+                    <span className="rounded-full bg-signal-wash px-2 py-0.5 text-signal">{summary.models.profile} profile</span>
                     {summary.models.num_ctx ? <span className="rounded-full bg-mist px-2 py-0.5 text-graphite">context {summary.models.num_ctx.toLocaleString()}</span> : null}
                     {summary.models.think_roles ? <span className="rounded-full bg-mist px-2 py-0.5 text-graphite">thinks for {summary.models.think_roles}</span> : null}
                     {summary.models.missing?.length ? <span className="rounded-full bg-rust/10 px-2 py-0.5 text-rust">missing {summary.models.missing.join(", ")}</span> : null}

@@ -1,5 +1,6 @@
 "use client";
 
+import { palette, role } from "@/lib/spectrum-tokens";
 import type { CSSProperties } from "react";
 import { agent } from "@/lib/agents";
 import type { Gate, PoiesisEvent, RunDetail, Stage } from "@/lib/api";
@@ -32,18 +33,18 @@ const LABEL: Record<string, string> = {
 };
 
 const RING: Record<string, string> = {
-  failed: "#D31510", waiting: "#DA7B11", held: "#DA7B11",
-  complete: "#007A4D", released: "#007A4D",
+  failed: role.negative, waiting: role.notice, held: role.notice,
+  complete: role.positive, released: role.positive,
 };
 
 function ProgressRing({ pct, status }: { pct: number; status: string }) {
   const r = 24;
   const circ = 2 * Math.PI * r;
-  const color = RING[status] ?? "#0265DC";
+  const color = RING[status] ?? role.accent;
   return (
     <div className="relative h-[60px] w-[60px] shrink-0">
       <svg viewBox="0 0 60 60" className="h-full w-full -rotate-90" aria-hidden>
-        <circle cx="30" cy="30" r={r} fill="none" stroke="#E1E1E1" strokeWidth="5" />
+        <circle cx="30" cy="30" r={r} fill="none" stroke={role.border} strokeWidth="5" />
         <circle
           className="ring-draw" cx="30" cy="30" r={r} fill="none" stroke={color} strokeWidth="5"
           strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - pct / 100)}
@@ -61,7 +62,7 @@ function ProgressRing({ pct, status }: { pct: number; status: string }) {
 
 /** One small burst when a run finishes. It plays once, on mount. */
 function Burst() {
-  const colors = ["#0265DC", "#007A4D", "#DA7B11", "#8A3FD6", "#C8336E", "#0D8A80"];
+  const colors = [role.accent, role.positive, role.notice, palette.purple[900], palette.magenta[900], palette.seafoam[900]];
   return (
     <span aria-hidden className="burst pointer-events-none absolute inset-0">
       {Array.from({ length: 14 }, (_, i) => {

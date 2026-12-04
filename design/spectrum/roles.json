@@ -1,0 +1,95 @@
+{
+  "_comment": [
+    "What each Spectrum 2 palette step is used for here. Written by hand; everything else in this",
+    "folder is Adobe's data. A role names one step per colour scheme. `s2` is the Spectrum 2 alias",
+    "the choice follows, where there is one. In Spectrum 2 every hue's 900 step holds 4.5:1 against",
+    "the base background in both schemes, 800 holds 3:1 (shapes, not text), and 100-200 are washes.",
+    "A `-fill` role is a solid background that carries white text (a primary button, a count)."
+  ],
+  "roles": {
+    "bg-base":          { "light": "gray-25",   "dark": "gray-25",   "s2": "background-base-color" },
+    "bg-layer-1":       { "light": "gray-50",   "dark": "gray-50",   "s2": "background-layer-1-color" },
+    "bg-layer-2":       { "light": "gray-25",   "dark": "gray-75",   "s2": "background-layer-2-color" },
+    "bg-elevated":      { "light": "gray-25",   "dark": "gray-75",   "s2": "background-elevated-color" },
+    "bg-pasteboard":    { "light": "gray-100",  "dark": "gray-25",   "s2": "background-pasteboard-color" },
+    "bg-subtle":        { "light": "gray-100",  "dark": "gray-300",  "s2": "neutral-subtle-background-color-default" },
+
+    "text-heading":     { "light": "gray-900",  "dark": "gray-900",  "s2": "heading-color" },
+    "text":             { "light": "gray-800",  "dark": "gray-800",  "s2": "neutral-content-color-default" },
+    "text-subdued":     { "light": "gray-700",  "dark": "gray-700",  "s2": "neutral-subdued-content-color-default" },
+    "text-muted":       { "light": "gray-600",  "dark": "gray-600" },
+    "text-faint":       { "light": "gray-500",  "dark": "gray-500" },
+    "text-disabled":    { "light": "gray-400",  "dark": "gray-400",  "s2": "disabled-content-color" },
+
+    "border":           { "light": "gray-200",  "dark": "gray-300" },
+    "border-strong":    { "light": "gray-400",  "dark": "gray-400" },
+
+    "accent":           { "light": "blue-900",  "dark": "blue-900",  "s2": "accent-content-color-default" },
+    "accent-hover":     { "light": "blue-1000", "dark": "blue-1000", "s2": "accent-content-color-hover" },
+    "accent-fill":      { "light": "blue-900",  "dark": "blue-800",  "s2": "accent-background-color-default" },
+    "accent-fill-hover":{ "light": "blue-1000", "dark": "blue-700",  "s2": "accent-background-color-hover" },
+    "accent-visual":    { "light": "blue-800",  "dark": "blue-900",  "s2": "accent-visual-color" },
+    "accent-subtle":    { "light": "blue-200",  "dark": "blue-300",  "s2": "accent-subtle-background-color-default" },
+    "accent-wash":      { "light": "blue-100",  "dark": "blue-200" },
+
+    "positive":         { "light": "green-900", "dark": "green-900" },
+    "positive-fill":    { "light": "green-900", "dark": "green-800", "s2": "positive-background-color-default" },
+    "positive-visual":  { "light": "green-800", "dark": "green-900", "s2": "positive-visual-color" },
+    "positive-subtle":  { "light": "green-200", "dark": "green-300", "s2": "positive-subtle-background-color-default" },
+    "positive-wash":    { "light": "green-100", "dark": "green-200" },
+
+    "notice":           { "light": "orange-900", "dark": "orange-900" },
+    "notice-fill":      { "light": "orange-900", "dark": "orange-800" },
+    "notice-visual":    { "light": "orange-800", "dark": "orange-900", "s2": "notice-visual-color" },
+    "notice-subtle":    { "light": "orange-200", "dark": "orange-300", "s2": "notice-subtle-background-color-default" },
+    "notice-wash":      { "light": "orange-100", "dark": "orange-200" },
+
+    "negative":         { "light": "red-900",   "dark": "red-900",   "s2": "negative-content-color-default" },
+    "negative-hover":   { "light": "red-1000",  "dark": "red-1000",  "s2": "negative-content-color-hover" },
+    "negative-fill":    { "light": "red-900",   "dark": "red-800",   "s2": "negative-background-color-default" },
+    "negative-fill-hover": { "light": "red-1000", "dark": "red-700", "s2": "negative-background-color-hover" },
+    "negative-visual":  { "light": "red-800",   "dark": "red-900",   "s2": "negative-visual-color" },
+    "negative-subtle":  { "light": "red-200",   "dark": "red-300",   "s2": "negative-subtle-background-color-default" },
+    "negative-wash":    { "light": "red-100",   "dark": "red-200" },
+
+    "informative":        { "light": "blue-900", "dark": "blue-900", "s2": "informative-background-color-default" },
+    "informative-visual": { "light": "blue-800", "dark": "blue-900", "s2": "informative-visual-color" },
+    "informative-subtle": { "light": "blue-200", "dark": "blue-300", "s2": "informative-subtle-background-color-default" }
+  },
+  "static": {
+    "_comment": [
+      "Values that are the same in both schemes, written `scheme:step`: a sidebar that is dark in a",
+      "light application, a band of colour with white text on it."
+    ],
+    "sidebar":               "dark:gray-50",
+    "sidebar-raised":        "dark:gray-75",
+    "sidebar-deep":          "dark:gray-25",
+    "sidebar-text":          "dark:gray-700",
+    "sidebar-text-strong":   "dark:gray-1000",
+    "sidebar-text-muted":    "dark:gray-600",
+    "sidebar-accent":        "dark:blue-900",
+    "sidebar-accent-strong": "dark:blue-1200",
+    "sidebar-positive":      "dark:green-1100",
+    "sidebar-notice":        "dark:orange-1100",
+    "sidebar-negative":      "dark:red-1000",
+    "band-0":                "light:blue-1500",
+    "band-1":                "light:blue-1300",
+    "band-2":                "light:blue-1000",
+    "band-3":                "light:blue-900",
+    "band-4":                "light:indigo-900",
+    "band-glow":             "light:blue-700",
+    "band-accent":           "dark:blue-1200",
+    "band-negative":         "light:red-1100",
+    "band-negative-line":    "light:red-800"
+  },
+  "categorical": {
+    "_comment": [
+      "Eight hues for charts, in the order a chart takes them. Spectrum 2 publishes no categorical",
+      "token set, so these are palette steps chosen to stay apart from one another: step 800 in the",
+      "light scheme and 900 in the dark one both hold 3:1 against the surface a chart is drawn on."
+    ],
+    "hues": ["turquoise", "indigo", "orange", "magenta", "blue", "celery", "purple", "yellow"],
+    "light": 800,
+    "dark": 900
+  }
+}

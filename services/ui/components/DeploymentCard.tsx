@@ -63,7 +63,7 @@ export default function DeploymentCard({
               href={deployment.url}
               target="_blank"
               rel="noreferrer"
-              className="block rounded bg-signal px-4 py-2.5 text-center text-[14px] font-medium text-paper transition-colors hover:bg-[#0054B6]"
+              className="block rounded bg-signal px-4 py-2.5 text-center text-[14px] font-medium text-paper transition-colors hover:bg-signal-hover"
             >
               Open the app ↗
             </a>

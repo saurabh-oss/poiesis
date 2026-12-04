@@ -398,7 +398,7 @@ export default function ArtifactView({ artifact }: { artifact: Artifact }) {
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-moss/10 px-3 py-1 font-mono text-[14px] font-semibold text-moss">v{b.version}</span>
           {b.url && (
-            <a href={b.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded bg-signal px-3 py-1.5 text-[13px] font-medium text-paper hover:bg-[#0054B6]">
+            <a href={b.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded bg-signal px-3 py-1.5 text-[13px] font-medium text-paper hover:bg-signal-hover">
               Open {b.url} ↗
             </a>
           )}

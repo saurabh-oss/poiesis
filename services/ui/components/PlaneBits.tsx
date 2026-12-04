@@ -1,21 +1,22 @@
 "use client";
 
+import { palette, role } from "@/lib/spectrum-tokens";
 import type { PlaneCounts } from "@/lib/api";
 
 /** Plane's state groups, in board order, with the colours the console uses for them. */
 export const GROUPS: { key: keyof PlaneCounts; label: string; color: string }[] = [
-  { key: "backlog", label: "Backlog", color: "#B1B1B1" },
-  { key: "unstarted", label: "Todo", color: "#7E84FA" },
-  { key: "started", label: "In progress", color: "#F68511" },
-  { key: "completed", label: "Done", color: "#007A4D" },
-  { key: "cancelled", label: "Cancelled", color: "#D31510" },
+  { key: "backlog", label: "Backlog", color: palette.gray[400] },
+  { key: "unstarted", label: "Todo", color: palette.indigo[700] },
+  { key: "started", label: "In progress", color: palette.orange[800] },
+  { key: "completed", label: "Done", color: role.positive },
+  { key: "cancelled", label: "Cancelled", color: role.negative },
 ];
 
 export const PRIORITY: Record<string, { label: string; color: string; bars: number }> = {
-  urgent: { label: "Urgent", color: "#D31510", bars: 4 },
-  high: { label: "High", color: "#E68619", bars: 3 },
-  medium: { label: "Medium", color: "#0265DC", bars: 2 },
-  low: { label: "Low", color: "#8E8E8E", bars: 1 },
+  urgent: { label: "Urgent", color: role.negative, bars: 4 },
+  high: { label: "High", color: role["notice-visual"], bars: 3 },
+  medium: { label: "Medium", color: role.accent, bars: 2 },
+  low: { label: "Low", color: palette.gray[500], bars: 1 },
 };
 
 export function PriorityMark({ priority }: { priority: string | null }) {
@@ -24,7 +25,7 @@ export function PriorityMark({ priority }: { priority: string | null }) {
   return (
     <span className="inline-flex items-end gap-[2px]" title={`${p.label} priority`} aria-label={`${p.label} priority`}>
       {[1, 2, 3, 4].map((i) => (
-        <span key={i} className="w-[3px] rounded-sm" style={{ height: 3 + i * 2.5, background: i <= p.bars ? p.color : "#E1E1E1" }} />
+        <span key={i} className="w-[3px] rounded-sm" style={{ height: 3 + i * 2.5, background: i <= p.bars ? p.color : role.border }} />
       ))}
     </span>
   );

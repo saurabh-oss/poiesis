@@ -24,7 +24,7 @@ export default function GatePanel({ runId, gate, onResolved }: {
   }
 
   return (
-    <aside id="gate" className="gate-attention scroll-mt-24 rounded border border-ochre/60 bg-[#FFF8F0] shadow-spectrum">
+    <aside id="gate" className="gate-attention scroll-mt-24 rounded border border-ochre/60 bg-ochre-wash shadow-spectrum">
       <div className="border-b border-ochre/40 px-5 py-3">
         <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ochre">
           <span className="live-dot live-dot-ochre" />
@@ -96,7 +96,7 @@ export default function GatePanel({ runId, gate, onResolved }: {
             onClick={() => decide(opt.value)}
             className={
               i === 0
-                ? "rounded bg-signal px-4 py-2 text-[13px] font-medium text-paper transition-colors hover:bg-[#0054B6] disabled:opacity-50"
+                ? "rounded bg-signal px-4 py-2 text-[13px] font-medium text-paper transition-colors hover:bg-signal-hover disabled:opacity-50"
                 : "rounded border border-rule bg-paper px-4 py-2 text-[13px] transition-colors hover:bg-mist disabled:opacity-50"
             }
           >

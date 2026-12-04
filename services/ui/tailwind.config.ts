@@ -1,29 +1,37 @@
 import type { Config } from "tailwindcss";
+import { brand, palette, role, s2 } from "./lib/spectrum-tokens";
 
 /**
- * Adobe Spectrum palette.
+ * The control room's theme: Spectrum 2, Adobe's open-source design system.
  *
- * The token names are unchanged so every component keeps working; only the values
- * move. Greys are Spectrum's neutral ramp, the accent is Spectrum blue, and the
- * semantic three (positive / notice / negative) are Spectrum's, not invented —
- * which is what keeps a status colour meaning the same thing in every view.
+ * No value is written here. lib/spectrum-tokens.ts is generated from design/spectrum/
+ * (tools/spectrum/tokens.py), which holds Adobe's published palette and this project's
+ * choice of step for each role. The token names the components use are unchanged; each
+ * says which role it takes. In Spectrum 2 a hue's 900 step holds 4.5:1 on the page, so a
+ * status colour is safe as text, and its wash is the ground a badge of that colour sits on.
  */
 export default {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        paper: "#FFFFFF",      // gray-50   page ground
-        mist: "#F8F8F8",       // gray-100  subdued surface
-        rule: "#E1E1E1",       // gray-300  hairlines and field borders
-        ink: "#2C2C2C",        // gray-800  primary text
-        graphite: "#6E6E6E",   // gray-600  secondary text
-        signal: "#0265DC",     // blue-800  accent, selection, in-progress
-        ochre: "#DA7B11",      // orange-800 notice — an open gate
-        moss: "#007A4D",       // green-800 positive — a stage that passed
-        rust: "#D31510",       // red-800   negative — a failure
-        brand: "#EB1000",      // Adobe red, reserved for the wordmark
-        slate: "#4B4B4B",      // gray-700  headings on subdued surfaces
+        paper: role["bg-base"],          // page ground
+        mist: role["bg-layer-1"],        // subdued surface
+        rule: role.border,               // hairlines and field borders
+        ink: role.text,                  // primary text
+        slate: role["text-subdued"],     // headings on subdued surfaces
+        graphite: role["text-muted"],    // secondary text
+        // accent, selection, in-progress
+        signal: { DEFAULT: role.accent, hover: role["accent-hover"], wash: role["accent-wash"], subtle: role["accent-subtle"] },
+        // notice: an open gate
+        ochre: { DEFAULT: role.notice, wash: role["notice-wash"], subtle: role["notice-subtle"] },
+        // positive: a stage that passed
+        moss: { DEFAULT: role.positive, wash: role["positive-wash"], subtle: role["positive-subtle"] },
+        // negative: a failure
+        rust: { DEFAULT: role.negative, wash: role["negative-wash"], subtle: role["negative-subtle"], line: palette.red[300] },
+        brand: brand.color,              // the product's own colour (design/brand.json), for the mark
+        // The whole Spectrum 2 palette, for a gradient or a chart: bg-s2-indigo-900.
+        s2: palette,
       },
       fontFamily: {
         // Adobe Clean is proprietary; Source Sans and Source Code are Adobe's own
@@ -34,12 +42,17 @@ export default {
         mono: ["'Source Code Pro Variable'", "'Source Code Pro'", "ui-monospace", "monospace"],
       },
       borderRadius: {
-        // Spectrum's regular corner radius.
-        DEFAULT: "4px",
-        spectrum: "4px",
+        // Spectrum 2's rounding: a control, a container, a large container, a sheet.
+        sm: s2.radius.sm,
+        DEFAULT: s2.radius.md,
+        spectrum: s2.radius.md,
+        lg: s2.radius.lg,
+        xl: s2.radius.xl,
       },
       boxShadow: {
-        spectrum: "0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04)",
+        // Spectrum 2's elevations: resting, and floating above the page.
+        spectrum: s2.light.shadow.emphasized,
+        "spectrum-elevated": s2.light.shadow.elevated,
       },
     },
   },

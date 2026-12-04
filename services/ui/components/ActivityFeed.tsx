@@ -136,7 +136,7 @@ function ActivityFeed({
             setFollowing(true);
             setUnseen(0);
           }}
-          className="enter absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-signal px-3.5 py-1.5 text-[12px] font-medium text-paper shadow-spectrum hover:bg-[#0054B6]"
+          className="enter absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-signal px-3.5 py-1.5 text-[12px] font-medium text-paper shadow-spectrum hover:bg-signal-hover"
         >
           <Icon name="down" size={13} /> {unseen} new
         </button>

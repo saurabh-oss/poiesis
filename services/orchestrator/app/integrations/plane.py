@@ -35,6 +35,7 @@ from ..config import settings  # noqa: F401 — also used by api/plane.py
 from ..db import Artifact, NodeCache, Run, session
 from ..events import emit
 from ..graph.memo import remember
+from ..workspace.spectrum_tokens import BRAND
 
 SOURCE = "poiesis"
 _transport: httpx.AsyncBaseTransport | None = None
@@ -420,7 +421,7 @@ async def on_release(run_id: str, state: dict[str, Any], release: dict[str, Any]
                 "name": f"Release {version}", "priority": "high",
                 "description_html": f"<p>The increment Poiesis built for this idea.</p>"
                                     + (f'<p><a href="{_e(url)}">Open the running application</a></p>' if url else ""),
-                "labels": [await _label(p, pid, "release", "#eb1000")], "state": states.get("unstarted"),
+                "labels": [await _label(p, pid, "release", BRAND)], "state": states.get("unstarted"),
             })
             return {"id": made["id"], "key": f"{proj['identifier']}-{made.get('sequence_id')}",
                     "url": p.item_url(proj["identifier"], made.get("sequence_id"))}

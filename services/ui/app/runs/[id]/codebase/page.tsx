@@ -1,5 +1,6 @@
 "use client";
 
+import { palette, role } from "@/lib/spectrum-tokens";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { API, api, type Codemap, type CodemapJob, type CodemapModule } from "@/lib/api";
@@ -7,16 +8,17 @@ import Icon from "@/components/Icon";
 import Mermaid from "@/components/Mermaid";
 
 const KIND: Record<string, { label: string; color: string }> = {
-  screen: { label: "Screen", color: "#0265DC" },
-  api: { label: "Story API", color: "#4046CA" },
-  generic: { label: "Generic data API", color: "#7E84FA" },
-  model: { label: "Data model", color: "#0FB5AE" },
-  db: { label: "Database", color: "#F68511" },
-  shell: { label: "App shell", color: "#6D6D6D" },
-  core: { label: "Service core", color: "#464646" },
+  screen: { label: "Screen", color: role.accent },
+  // The same steps the orchestrator fills each kind of box with (workspace/codemap.py).
+  api: { label: "Story API", color: palette.indigo[1000] },
+  generic: { label: "Generic data API", color: palette.indigo[800] },
+  model: { label: "Data model", color: palette.turquoise[900] },
+  db: { label: "Database", color: palette.orange[900] },
+  shell: { label: "App shell", color: palette.gray[600] },
+  core: { label: "Service core", color: palette.gray[700] },
 };
 const LANG_COLOR: Record<string, string> = {
-  JavaScript: "#F68511", Python: "#4046CA", SQL: "#0FB5AE", CSS: "#DE3D82", HTML: "#7E84FA",
+  JavaScript: palette.orange[800], Python: palette.indigo[900], SQL: palette.turquoise[800], CSS: palette.magenta[800], HTML: palette.indigo[700],
 };
 
 type Tab = "topology" | "modules" | "data" | "flows";
@@ -58,13 +60,13 @@ function Languages({ langs }: { langs: Record<string, number> }) {
       <div className="flex h-2.5 overflow-hidden rounded-full bg-mist">
         {list.map(([l, n], i) => (
           <span key={l} className="bar-grow h-full" title={`${l} · ${n} lines`}
-                style={{ width: `${(100 * n) / total}%`, background: LANG_COLOR[l] ?? "#8E8E8E", animationDelay: `${i * 90}ms` }} />
+                style={{ width: `${(100 * n) / total}%`, background: LANG_COLOR[l] ?? palette.gray[500], animationDelay: `${i * 90}ms` }} />
         ))}
       </div>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-graphite">
         {list.map(([l, n]) => (
           <span key={l} className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full" style={{ background: LANG_COLOR[l] ?? "#8E8E8E" }} />
+            <span className="h-2 w-2 rounded-full" style={{ background: LANG_COLOR[l] ?? palette.gray[500] }} />
             {l} <span className="font-mono text-[11px]">{Math.round((100 * n) / total)}%</span>
           </span>
         ))}
@@ -74,7 +76,7 @@ function Languages({ langs }: { langs: Record<string, number> }) {
 }
 
 function Chip({ kind }: { kind: string }) {
-  const k = KIND[kind] ?? { label: kind, color: "#6E6E6E" };
+  const k = KIND[kind] ?? { label: kind, color: role["text-muted"] };
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium"
           style={{ borderColor: `${k.color}55`, color: k.color, background: `${k.color}10` }}>
@@ -103,7 +105,7 @@ function Panel({ runId, mod, map, onFlow, onClose, onComponents }: {
       </div>
 
       {mod.summary ? (
-        <p className="rounded-lg border border-signal/20 bg-[#F5F9FF] px-3 py-2 text-[13px] leading-relaxed">
+        <p className="rounded-lg border border-signal/20 bg-signal-wash px-3 py-2 text-[13px] leading-relaxed">
           <span className="mb-0.5 flex items-center gap-1 text-[11px] font-medium text-signal"><Icon name="spark" size={11} /> {mod.responsibility || "Summary"}</span>
           {mod.summary}
         </p>
@@ -139,7 +141,7 @@ function Panel({ runId, mod, map, onFlow, onClose, onComponents }: {
               const [m, ...p] = e.split(" ");
               return (
                 <li key={e} className="flex gap-2 rounded bg-mist px-2 py-1">
-                  <span className="w-[46px] shrink-0 font-semibold text-[#4046CA]">{m.length > 6 ? "CRUD" : m}</span>
+                  <span className="w-[46px] shrink-0 font-semibold text-s2-indigo-900">{m.length > 6 ? "CRUD" : m}</span>
                   <span className="truncate" title={e}>{p.join(" ")}</span>
                 </li>
               );
@@ -163,7 +165,7 @@ function Panel({ runId, mod, map, onFlow, onClose, onComponents }: {
           <ul className="space-y-1">
             {flows.map((f) => (
               <li key={f.id}>
-                <button onClick={() => onFlow(f.id)} className="w-full rounded border border-rule px-2.5 py-1.5 text-left text-[12.5px] hover:border-signal hover:bg-[#F5F9FF]">
+                <button onClick={() => onFlow(f.id)} className="w-full rounded border border-rule px-2.5 py-1.5 text-left text-[12.5px] hover:border-signal hover:bg-signal-wash">
                   {f.name}<span className="block font-mono text-[11px] text-graphite">{f.trigger}</span>
                 </button>
               </li>
@@ -287,7 +289,7 @@ export default function CodebasePage({ params }: { params: { id: string } }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {working && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-signal/30 bg-[#F5F9FF] px-3 py-1.5 text-[12px] text-signal">
+            <span className="inline-flex items-center gap-2 rounded-full border border-signal/30 bg-signal-wash px-3 py-1.5 text-[12px] text-signal">
               <span className="h-3 w-3 animate-spin rounded-full border-2 border-signal border-t-transparent" />
               {job.stage || "working"}
             </span>
@@ -301,7 +303,7 @@ export default function CodebasePage({ params }: { params: { id: string } }) {
             {map ? "Redraw" : "Draw map"}
           </button>
           <button disabled={working || !available} onClick={() => draw(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-signal px-4 py-1.5 text-[13px] font-medium text-white shadow-spectrum hover:bg-[#0054B6] disabled:opacity-50">
+                  className="inline-flex items-center gap-1.5 rounded-full bg-signal px-4 py-1.5 text-[13px] font-medium text-white shadow-spectrum hover:bg-signal-hover disabled:opacity-50">
             <Icon name="spark" size={13} /> {map?.ai?.status === "done" ? "Explain again" : "Explain with local AI"}
           </button>
         </div>
@@ -314,7 +316,7 @@ export default function CodebasePage({ params }: { params: { id: string } }) {
 
       {!map ? (
         <div className="enter rounded-xl border border-dashed border-rule bg-paper px-8 py-14 text-center">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[#F5F9FF] text-signal"><Icon name="map" size={22} /></span>
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-signal-wash text-signal"><Icon name="map" size={22} /></span>
           <p className="mt-3 text-[16px] font-semibold">No map of this codebase yet</p>
           <p className="mx-auto mt-1 max-w-[52ch] text-[13px] text-graphite">
             ArchiLens reads the code and draws its topology, modules, data model and request flows.
@@ -337,7 +339,7 @@ export default function CodebasePage({ params }: { params: { id: string } }) {
             <Languages langs={map.stats.languages} />
             <div className="flex flex-wrap items-center gap-1.5">
               {map.patterns.length > 0 ? map.patterns.map((p) => (
-                <span key={p} className="rounded-full bg-[#F5F9FF] px-2.5 py-1 text-[12px] font-medium capitalize text-signal">{p.replace(/_/g, " ")}</span>
+                <span key={p} className="rounded-full bg-signal-wash px-2.5 py-1 text-[12px] font-medium capitalize text-signal">{p.replace(/_/g, " ")}</span>
               )) : <span className="text-[12px] text-graphite">Patterns appear once the local model has explained the code.</span>}
               {(map.stats.unserved_calls ?? 0) > 0 && (
                 <span className="rounded-full bg-rust/10 px-2.5 py-1 text-[12px] font-medium text-rust">{map.stats.unserved_calls} call(s) to endpoints nobody serves</span>
@@ -407,7 +409,7 @@ export default function CodebasePage({ params }: { params: { id: string } }) {
                   {map.flows.length === 0 && <p className="text-[13px] text-graphite">None yet.</p>}
                   {map.flows.map((f) => (
                     <button key={f.id} onClick={() => setFlowId(f.id)}
-                            className={`w-full rounded-lg border px-3 py-2 text-left text-[13px] transition ${flow?.id === f.id ? "border-signal bg-[#F5F9FF]" : "border-rule hover:border-signal/50"}`}>
+                            className={`w-full rounded-lg border px-3 py-2 text-left text-[13px] transition ${flow?.id === f.id ? "border-signal bg-signal-wash" : "border-rule hover:border-signal/50"}`}>
                       <span className="font-medium">{f.name}</span>
                       <span className="block font-mono text-[11px] text-graphite">{f.trigger} · {f.steps} steps</span>
                     </button>
@@ -425,7 +427,7 @@ export default function CodebasePage({ params }: { params: { id: string } }) {
                     {Object.entries(map.capabilities).map(([cap, ids]) => (
                       <li key={cap}>
                         <button onClick={() => setPicked(map.modules.find((m) => m.id === ids[0])?.mid ?? null)}
-                                className="w-full rounded-lg border border-rule px-3 py-1.5 text-left text-[12.5px] hover:border-signal hover:bg-[#F5F9FF]">
+                                className="w-full rounded-lg border border-rule px-3 py-1.5 text-left text-[12.5px] hover:border-signal hover:bg-signal-wash">
                           <span className="font-mono text-[11px] text-signal">{cap.split(" ")[0]}</span> {cap.split(" ").slice(1).join(" ")}
                           <span className="float-right font-mono text-[11px] text-graphite">{ids.length}</span>
                         </button>

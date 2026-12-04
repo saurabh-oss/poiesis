@@ -1292,6 +1292,49 @@ async def test_portfolio(rid: str) -> None:
                r.text[:300])
 
 
+async def test_design_tokens() -> None:
+    """Spectrum 2's tokens in the scaffold: one generated file, and nothing that goes round it."""
+    import re
+
+    from .config import scaffold_root
+    from .graph.nodes import scaffold as sc
+    from .workspace import spectrum_tokens
+    print("\n[9] design tokens")
+    front = scaffold_root() / "web-app" / "frontend"
+    tokens = front / "tokens.css"
+    expect("the scaffold carries tokens.css", tokens.is_file())
+    if not tokens.is_file():
+        return
+    text = tokens.read_text(encoding="utf-8")
+    defined = set(re.findall(r"(--s2-[a-z0-9-]+)\s*:", text))
+    rel = "frontend/tokens.css"
+    expect("tokens.css is the platform's: stories may not edit it, and every application is given it",
+           rel in sc.PROTECTED and rel in sc.PLATFORM_FILES and rel in sc.PLATFORM_SHELL)
+    styles = (front / "styles.css").read_text(encoding="utf-8")
+    rules = re.sub(r"/\*.*?\*/", "", styles, flags=re.S).lstrip()
+    expect("styles.css imports the tokens before any other rule", rules.startswith('@import url("tokens.css");'), rules[:80])
+    sources = [front / "styles.css", front / "ui.js", front / "app.js",
+               *sorted((scaffold_root() / "_overlays").glob("*/frontend/*.css")),
+               *sorted((scaffold_root() / "_overlays").glob("*/frontend/*.js"))]
+    unknown = sorted({f"{s.name}: {name}" for s in sources if s.is_file()
+                      for name in re.findall(r"var\((--s2-[a-z0-9-]+)", s.read_text(encoding="utf-8")) if name not in defined})
+    expect("every Spectrum token a stylesheet or the kit names is one tokens.css defines", not unknown, str(unknown)[:300])
+    old = sorted({f"{s.name}: {m}" for s in sources if s.is_file()
+                  for m in re.findall(r"#0265dc|rgba\(2, 101, 220", s.read_text(encoding="utf-8"), flags=re.I)})
+    expect("no stylesheet writes the old accent out by hand", not old, str(old)[:300])
+    accent = re.search(r"--s2-blue-900:\s*(#[0-9a-f]{6})", text)
+    expect("the orchestrator's copy of the palette is the scaffold's",
+           bool(accent) and spectrum_tokens.PALETTE["blue"][900] == accent.group(1)
+           and spectrum_tokens.ROLE["accent"] == accent.group(1), str(accent and accent.group(1)))
+    brand = re.search(r"--brand:\s*(#[0-9a-f]{6})", text)
+    expect("the product's own colour comes with the tokens, and no stylesheet states it again",
+           bool(brand) and brand.group(1) == spectrum_tokens.BRAND
+           and not any(re.search(r"--brand:\s*#", s.read_text(encoding="utf-8")) for s in sources if s.is_file()),
+           str(brand and brand.group(1)))
+    dark = text.count("--s2-gray-25:")
+    expect("the palette is given for the light scheme, a chosen dark one and the system's", dark == 3, str(dark))
+
+
 async def main() -> int:
     # Runs made here pass through the tracker hooks; keep them out of the real Plane.
     plane_token, settings().plane_api_token = settings().plane_api_token, ""
@@ -1316,6 +1359,7 @@ async def main() -> int:
         await test_plane()
         await test_api(rid)
         await test_portfolio(rid)
+        await test_design_tokens()
     finally:
         settings().plane_api_token = plane_token
         llm.use_transport(None)

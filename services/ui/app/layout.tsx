@@ -3,6 +3,8 @@ import Link from "next/link";
 // Source Sans 3 and Source Code Pro, bundled: no request to a font CDN.
 import "@fontsource-variable/source-sans-3";
 import "@fontsource-variable/source-code-pro";
+// Spectrum 2's values as custom properties (generated), then the console's own styles.
+import "./spectrum-tokens.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="console-header border-b border-rule">
           <div className="mx-auto flex max-w-[1400px] items-center gap-4 px-4 py-3 sm:gap-6 sm:px-6">
             <Link href="/" className="flex shrink-0 items-center gap-2.5">
-              {/* Spectrum keeps the brand mark as the only saturated red on the page. */}
+              {/* The brand mark is the one place the product's own colour is solid. */}
               <span
                 aria-hidden
                 className="brand-mark grid h-6 w-6 place-items-center rounded bg-brand text-[13px] font-bold leading-none text-paper"

@@ -1,5 +1,6 @@
 "use client";
 
+import { palette } from "@/lib/spectrum-tokens";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { api, type CodebaseRow } from "@/lib/api";
@@ -7,7 +8,7 @@ import Icon from "@/components/Icon";
 import Mermaid from "@/components/Mermaid";
 
 const LANG_COLOR: Record<string, string> = {
-  JavaScript: "#F68511", Python: "#4046CA", SQL: "#0FB5AE", CSS: "#DE3D82", HTML: "#7E84FA",
+  JavaScript: palette.orange[800], Python: palette.indigo[900], SQL: palette.turquoise[800], CSS: palette.magenta[800], HTML: palette.indigo[700],
 };
 
 function LangBar({ langs }: { langs: Record<string, number> }) {
@@ -16,7 +17,7 @@ function LangBar({ langs }: { langs: Record<string, number> }) {
     <div className="flex h-1.5 overflow-hidden rounded-full bg-mist">
       {Object.entries(langs).sort((a, b) => b[1] - a[1]).map(([l, n], i) => (
         <span key={l} title={`${l} · ${n} lines`} className="bar-grow h-full"
-              style={{ width: `${(100 * n) / total}%`, background: LANG_COLOR[l] ?? "#8E8E8E", animationDelay: `${200 + i * 80}ms` }} />
+              style={{ width: `${(100 * n) / total}%`, background: LANG_COLOR[l] ?? palette.gray[500], animationDelay: `${200 + i * 80}ms` }} />
       ))}
     </div>
   );
@@ -65,7 +66,7 @@ function Card({ row, index, onDraw }: { row: CodebaseRow; index: number; onDraw:
             <LangBar langs={s.languages} />
             <div className="flex flex-wrap gap-1">
               {row.ai?.status === "done" && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F9FF] px-2 py-0.5 text-[11px] text-signal">
+                <span className="inline-flex items-center gap-1 rounded-full bg-signal-wash px-2 py-0.5 text-[11px] text-signal">
                   <Icon name="spark" size={10} /> {row.flows} flows traced
                 </span>
               )}
@@ -83,12 +84,12 @@ function Card({ row, index, onDraw }: { row: CodebaseRow; index: number; onDraw:
         <div className="mt-auto flex gap-2 pt-1">
           {row.analysed ? (
             <Link href={`/runs/${row.run_id}/codebase`}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-signal px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-[#0054B6]">
+                  className="inline-flex items-center gap-1.5 rounded-full bg-signal px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-signal-hover">
               <Icon name="map" size={13} /> Open map
             </Link>
           ) : (
             <button onClick={() => onDraw(row.run_id)} disabled={busy}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-signal px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-[#0054B6] disabled:opacity-50">
+                    className="inline-flex items-center gap-1.5 rounded-full bg-signal px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-signal-hover disabled:opacity-50">
               <Icon name="map" size={13} /> Draw map
             </button>
           )}
@@ -157,7 +158,7 @@ export default function CodebasesPage() {
         </div>
         {rows.some((r) => !r.analysed) && (
           <button onClick={drawAll} disabled={!available}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-signal px-4 py-2 text-[13px] font-medium text-white shadow-spectrum hover:bg-[#0054B6] disabled:opacity-50">
+                  className="inline-flex items-center gap-1.5 rounded-full bg-signal px-4 py-2 text-[13px] font-medium text-white shadow-spectrum hover:bg-signal-hover disabled:opacity-50">
             <Icon name="map" size={14} /> Draw every map
           </button>
         )}

@@ -7,6 +7,7 @@ split by what ends up inside the applications Poiesis builds.
 |---|---|---|
 | The platform: orchestrator, control room, indexer, agent prompts, packs, scripts, site, docs | [Elastic License 2.0](LICENSE) | everything not listed below |
 | What Poiesis copies into every generated application: the web-app scaffold, the enterprise kernel and the connectors | [Apache License 2.0](scaffolds/LICENSE) | `scaffolds/` |
+| Spectrum 2 design data (the palette, radii, shadows and focus ring), Copyright Adobe, and the token files generated from it | [Apache License 2.0](design/spectrum/LICENSE) | `design/spectrum/tokens.json`; the generated files listed in [docs/SPECTRUM.md](docs/SPECTRUM.md) |
 
 ## What you may do
 
@@ -32,6 +33,13 @@ licence: PostgreSQL (PostgreSQL License), Qdrant (Apache-2.0), Neo4j Community (
 Redis (RSALv2/SSPLv1 from 7.4), Grafana, MinIO and Plane (AGPL-3.0), Jaeger and Prometheus
 (Apache-2.0), Ollama (MIT). The local models Poiesis pulls are licensed by their authors;
 check each model's terms before use.
+
+Two things from Adobe are carried in the source and in every generated application, each
+under its own open licence: the Spectrum 2 design data the look is built from (Apache-2.0;
+the token files generated from it keep Adobe's notice in their header), and the Source Sans 3
+and Source Code Pro typefaces (SIL Open Font Licence 1.1). Poiesis is not affiliated with or
+endorsed by Adobe; "Adobe" and "Spectrum" are Adobe's trademarks
+([docs/SPECTRUM.md](docs/SPECTRUM.md#what-is-not-spectrum)).
 
 ## Contributing
 

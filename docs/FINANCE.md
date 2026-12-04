@@ -296,7 +296,7 @@ on their device.
 Charts are drawn at the width they are given, in real pixels, and again when it changes, so
 text stays the size it was written at; rows rearrange by the width of their container, so the
 same component works in a widget, a drawer and on a phone. Everything is built on the
-scaffold's Spectrum tokens and follows the light and dark themes. Nothing is ever written as
+scaffold's Spectrum 2 tokens ([SPECTRUM.md](SPECTRUM.md)) and follows the light and dark themes. Nothing is ever written as
 "null", "NaN" or "undefined": a figure that is not there is a dash.
 
 ## The live board

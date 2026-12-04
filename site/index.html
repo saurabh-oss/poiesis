@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Poiesis — from a business brief to a working, verified application</title>
   <meta name="description" content="Poiesis is an autonomous engineering platform: ten AI agents turn a stakeholder's brief into a deployed, browser-verified application, with typed human gates, enforced reuse, department libraries (finance and procurement first) and an audit trail — on local models, on your own GPU.">
-  <meta name="theme-color" content="#0a2d6b">
+  <meta name="theme-color" content="#10288c">
   <meta property="og:title" content="Poiesis — autonomous engineering platform">
   <meta property="og:description" content="One brief in. A working, verified increment out — with an audit trail back to the sentence that asked for it.">
   <meta property="og:image" content="assets/console-home.webp">
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/SourceSans3.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="styles.css">
   <script>try { const t = localStorage.getItem("poiesis-site-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
@@ -123,13 +124,13 @@
     </div>
 
     <div class="grid-3" style="margin-top:28px">
-      <div class="card lift reveal"><div class="icon" style="--c:#0265dc">
+      <div class="card lift reveal"><div class="icon" style="--c:var(--s2-accent)">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></div>
         <h3>One user</h3><p>The business stakeholder. There is no product-owner, scrum-master or engineer seat: if a role is needed, it is an agent, and its output is an artifact the stakeholder can read.</p></div>
-      <div class="card lift reveal"><div class="icon" style="--c:#0fb5ae">
+      <div class="card lift reveal"><div class="icon" style="--c:var(--s2-turquoise-800)">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 21 8l-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></div>
         <h3>Reuse is enforced, not suggested</h3><p>The Architect cannot design until it has asked the knowledge graph what exists — and must justify, in writing, every "build new". That rationale is stored and surfaces on the next run.</p></div>
-      <div class="card lift reveal"><div class="icon" style="--c:#eb1000">
+      <div class="card lift reveal"><div class="icon" style="--c:var(--brand)">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg></div>
         <h3>Verified, not just tested</h3><p>Every increment is deployed and every screen opened — and used — in a real browser before a person sees the release decision. The release gate cannot offer "release" for an app that is not proven working.</p></div>
     </div>

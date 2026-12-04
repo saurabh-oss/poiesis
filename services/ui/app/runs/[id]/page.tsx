@@ -148,7 +148,7 @@ export default function RunPage({ params }: { params: { id: string } }) {
       <div className="enter mx-auto max-w-[520px] rounded border border-rule bg-paper p-8 text-center shadow-spectrum">
         <p className="text-[18px] font-semibold">This run could not be found</p>
         <p className="mt-2 text-[14px] text-graphite">It may have been removed, or the orchestrator is not answering on port 8080.</p>
-        <Link href="/" className="mt-5 inline-flex items-center gap-1.5 rounded bg-signal px-4 py-2 text-[13px] font-medium text-paper hover:bg-[#0054B6]">
+        <Link href="/" className="mt-5 inline-flex items-center gap-1.5 rounded bg-signal px-4 py-2 text-[13px] font-medium text-paper hover:bg-signal-hover">
           Back to runs <Icon name="arrow" size={14} />
         </Link>
       </div>

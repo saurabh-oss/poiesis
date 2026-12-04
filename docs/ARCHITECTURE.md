@@ -89,7 +89,7 @@ isn't ready," or "hold."
 | Workspace | Per-run git repository; commits are the build audit trail | GitPython |
 | Sandbox runner | Isolated execution of generated code and tests | Docker |
 | Event bus | Agent narration to the live tape and the audit log | Redis pub/sub, Postgres |
-| Control room | Briefs and runs, gates, running apps, boards, codebase maps, the portfolio and observability | Next.js 14, Tailwind in the Spectrum palette, Mermaid |
+| Control room | Briefs and runs, gates, running apps, boards, codebase maps, the portfolio and observability | Next.js 14, Tailwind on Spectrum 2 tokens ([SPECTRUM.md](SPECTRUM.md)), Mermaid |
 
 ## The graph
 

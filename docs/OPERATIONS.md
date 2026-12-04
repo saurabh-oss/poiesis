@@ -155,7 +155,7 @@ Run these after changing orchestrator code, and whenever a run behaves as if an 
 back (see "stale image" below):
 
 ```powershell
-docker compose exec orchestrator python -m app.selftest_core           # engine, model client, traces, git, vectors, code maps, check rules, Plane helpers, the executive board (229 checks)
+docker compose exec orchestrator python -m app.selftest_core           # engine, model client, traces, git, vectors, code maps, check rules, Plane helpers, the executive board, the design tokens (237 checks)
 docker compose exec orchestrator python -m app.selftest                # every build-time check, no model calls
 docker compose exec orchestrator python -m app.selftest_enterprise     # connectors (live, against local stand-ins), the kernel through three personas, the domain stage's checks (83 checks)
 docker compose exec orchestrator python -m app.selftest_finance        # the finance library: overlay, standard entities, data, starting domain, library screens, the live board, the API in an application (80 checks)

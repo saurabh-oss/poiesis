@@ -1,5 +1,6 @@
 "use client";
 
+import { palette, role } from "@/lib/spectrum-tokens";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { api, type KnowledgeStats, type Lesson, type Recall } from "@/lib/api";
@@ -7,14 +8,14 @@ import Icon from "@/components/Icon";
 import { CountUp, PALETTE, colorFor as hashColor } from "@/components/charts";
 
 const TILES: { key: string; label: string; icon: string; color: string; note: string }[] = [
-  { key: "projects", label: "Projects", icon: "release", color: "#0265DC", note: "repositories and generated apps" },
-  { key: "components", label: "Components", icon: "build", color: "#4046CA", note: "modules, services, screens" },
-  { key: "capabilities", label: "Capabilities", icon: "spark", color: "#0FB5AE", note: "what they can do" },
-  { key: "technologies", label: "Technologies", icon: "wrench", color: "#F68511", note: "the house stack" },
-  { key: "decisions", label: "Decisions", icon: "architecture", color: "#7326D3", note: "architecture choices kept" },
-  { key: "stories", label: "Stories", icon: "backlog", color: "#DE3D82", note: "built and remembered" },
-  { key: "lessons", label: "Lessons", icon: "flask", color: "#E68619", note: "from failures and repairs" },
-  { key: "reuse_edges", label: "Reuse links", icon: "link", color: "#147AF3", note: "where work was reused" },
+  { key: "projects", label: "Projects", icon: "release", color: role.accent, note: "repositories and generated apps" },
+  { key: "components", label: "Components", icon: "build", color: palette.indigo[900], note: "modules, services, screens" },
+  { key: "capabilities", label: "Capabilities", icon: "spark", color: palette.turquoise[800], note: "what they can do" },
+  { key: "technologies", label: "Technologies", icon: "wrench", color: palette.orange[800], note: "the house stack" },
+  { key: "decisions", label: "Decisions", icon: "architecture", color: palette.purple[900], note: "architecture choices kept" },
+  { key: "stories", label: "Stories", icon: "backlog", color: palette.magenta[800], note: "built and remembered" },
+  { key: "lessons", label: "Lessons", icon: "flask", color: role["notice-visual"], note: "from failures and repairs" },
+  { key: "reuse_edges", label: "Reuse links", icon: "link", color: palette.blue[800], note: "where work was reused" },
 ];
 
 type Tab = "projects" | "lessons" | "stack";
@@ -140,7 +141,7 @@ export default function KnowledgePage() {
 
         <form onSubmit={(e) => { e.preventDefault(); void search(); }}
               className="enter relative overflow-hidden rounded-xl border border-rule bg-paper p-5 shadow-spectrum" style={{ animationDelay: "80ms" }}>
-          <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-gradient-to-br from-[#0265DC]/15 to-[#EB1000]/10 blur-2xl" />
+          <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-gradient-to-br from-signal/15 to-brand/10 blur-2xl" />
           <p className="flex items-center gap-2 text-[14px] font-semibold"><Icon name="discovery" size={15} className="text-signal" /> Ask the portfolio</p>
           <p className="mt-0.5 text-[12.5px] text-graphite">The same recall the Architect and Developer use before they design or write.</p>
           <div className="mt-3 flex gap-2">
@@ -151,7 +152,7 @@ export default function KnowledgePage() {
                      className="w-full rounded-full border border-rule py-2 pl-9 pr-3 text-[14px] outline-none transition focus:border-signal focus:ring-2 focus:ring-signal/20" />
             </div>
             <button type="submit" disabled={searching || !q.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-signal px-5 py-2 text-[13px] font-medium text-paper shadow-spectrum hover:bg-[#0054B6] disabled:opacity-50">
+                    className="inline-flex items-center gap-1.5 rounded-full bg-signal px-5 py-2 text-[13px] font-medium text-paper shadow-spectrum hover:bg-signal-hover disabled:opacity-50">
               {searching ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" /> : null}
               Recall
             </button>
@@ -183,7 +184,7 @@ export default function KnowledgePage() {
       </section>
 
       {recall && (
-        <section className="enter rounded-xl border border-signal/25 bg-[#F8FBFF] p-5 shadow-spectrum">
+        <section className="enter rounded-xl border border-signal/25 bg-signal-wash p-5 shadow-spectrum">
           <div className="mb-4 flex items-center gap-2">
             <p className="text-[14px] font-semibold">What the portfolio recalls for “{asked}”</p>
             <button type="button" onClick={() => setRecall(null)} className="ml-auto rounded-full p-1 text-graphite hover:bg-paper" aria-label="Close">
@@ -198,7 +199,7 @@ export default function KnowledgePage() {
                     <div className="flex items-center gap-2 text-[13px]">
                       <span className="font-medium">{c.component}</span>
                       <span className="rounded-full px-1.5 text-[10.5px]" style={{ color: colorFor(c.project ?? ""), background: `${colorFor(c.project ?? "")}18` }}>{c.project}</span>
-                      <span className={`ml-auto rounded-full px-1.5 text-[10.5px] ${c.via === "word" ? "bg-mist text-graphite" : "bg-[#F5F9FF] text-signal"}`}>by {c.via}</span>
+                      <span className={`ml-auto rounded-full px-1.5 text-[10.5px] ${c.via === "word" ? "bg-mist text-graphite" : "bg-signal-wash text-signal"}`}>by {c.via}</span>
                       <Score value={c.score} />
                     </div>
                     <p className="mt-0.5 truncate font-mono text-[11px] text-graphite">{c.kind} · {c.path}</p>
@@ -223,14 +224,14 @@ export default function KnowledgePage() {
               </Section>
               <Section title="Lessons that apply" count={recall.lessons.length}>
                 <ul className="space-y-1.5">
-                  {recall.lessons.map((l, i) => <li key={i} className="rounded-lg border-l-2 border-[#E68619] bg-paper px-3 py-2 text-[12.5px]">{l.lesson}</li>)}
+                  {recall.lessons.map((l, i) => <li key={i} className="rounded-lg border-l-2 border-ochre bg-paper px-3 py-2 text-[12.5px]">{l.lesson}</li>)}
                   {!recall.lessons.length && <li className="text-[13px] text-graphite">None yet.</li>}
                 </ul>
               </Section>
               <Section title="Decisions" count={recall.decisions.length}>
                 <ul className="space-y-1.5">
                   {recall.decisions.map((d, i) => (
-                    <li key={i} className="rounded-lg border-l-2 border-[#7326D3] bg-paper px-3 py-2 text-[12.5px]">
+                    <li key={i} className="rounded-lg border-l-2 border-s2-purple-900 bg-paper px-3 py-2 text-[12.5px]">
                       <span className="font-medium">{d.title}</span> <span className="text-graphite">— {d.decision}</span>
                     </li>
                   ))}
@@ -277,7 +278,7 @@ export default function KnowledgePage() {
                     <button key={p.name} type="button" onClick={() => setProject(on ? null : p.name)} title={`${p.name}: ${p.caps.length} capabilities`}
                             className={`bubble-in grid place-items-center rounded-full font-semibold text-white transition hover:scale-110 ${project && !on ? "opacity-30" : ""}`}
                             style={{ width: size, height: size, fontSize: Math.max(9, size / 4.6), background: `radial-gradient(circle at 30% 30%, ${colorFor(p.name)}, ${colorFor(p.name)}cc)`,
-                                     boxShadow: on ? `0 0 0 3px #fff, 0 0 0 5px ${colorFor(p.name)}` : `0 6px 14px -8px ${colorFor(p.name)}`, animationDelay: `${i * 35}ms` }}>
+                                     boxShadow: on ? `0 0 0 3px ${role["bg-base"]}, 0 0 0 5px ${colorFor(p.name)}` : `0 6px 14px -8px ${colorFor(p.name)}`, animationDelay: `${i * 35}ms` }}>
                       {p.caps.length}
                     </button>
                   );
@@ -304,7 +305,7 @@ export default function KnowledgePage() {
                       {p.caps.map((c) => {
                         const hit = f && c.toLowerCase().includes(f);
                         return (
-                          <span key={c} className={`rounded-full border px-2 py-0.5 text-[11.5px] ${hit ? "border-signal bg-[#F5F9FF] text-signal" : "border-rule text-ink"}`}>{c}</span>
+                          <span key={c} className={`rounded-full border px-2 py-0.5 text-[11.5px] ${hit ? "border-signal bg-signal-wash text-signal" : "border-rule text-ink"}`}>{c}</span>
                         );
                       })}
                     </div>
@@ -323,7 +324,7 @@ export default function KnowledgePage() {
                 <span className="text-graphite">Learned in</span>
                 {lessonProjects.map((p) => (
                   <button key={p} type="button" onClick={() => setProject(project === p ? null : p)}
-                          className={`rounded-full border px-2.5 py-0.5 transition ${project === p ? "border-signal bg-[#F5F9FF] text-signal" : "border-rule text-graphite hover:text-ink"}`}>
+                          className={`rounded-full border px-2.5 py-0.5 transition ${project === p ? "border-signal bg-signal-wash text-signal" : "border-rule text-graphite hover:text-ink"}`}>
                     {p} <span className="font-mono text-[10.5px]">{lessons.filter((l) => (l.project ?? l.run_id) === p).length}</span>
                   </button>
                 ))}
@@ -332,7 +333,7 @@ export default function KnowledgePage() {
               <div className="grid gap-3 md:grid-cols-2">
                 {shownLessons.map((l, i) => (
                   <article key={l.id} className="enter flex gap-3 rounded-xl border border-rule bg-paper p-4 shadow-spectrum" style={{ animationDelay: `${Math.min(i * 35, 500)}ms` }}>
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#E68619]/12 text-[#CB5D00]"><Icon name="flask" size={14} /></span>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ochre/10 text-ochre"><Icon name="flask" size={14} /></span>
                     <div className="min-w-0">
                       <p className="text-[13.5px] leading-snug">{l.lesson}</p>
                       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11.5px]">

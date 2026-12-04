@@ -38,6 +38,8 @@ from ..db import Artifact, Run, session
 from .checks import _API_CALL, _COMMENTS, _model_columns, _normalise, _route_pattern, stories_in, story_screens
 from .interface import _schema_fields, _top_level, declared_routes, strip_sql_comments
 from .repo import workspace_path
+from .spectrum_tokens import BRAND, BRAND_DEEP
+from .spectrum_tokens import PALETTE as _S2
 
 log = logging.getLogger("poiesis.codemap")
 
@@ -49,7 +51,7 @@ _PLATFORM_GROUPS: list[tuple[str, str, str, tuple[str, ...]]] = [
     # (module id, name, kind, files)
     ("module:frontend/shell", "App shell & UI kit", "shell",
      ("frontend/app.js", "frontend/ui.js", "frontend/index.html", "frontend/styles.css",
-      "frontend/screens/index.js")),
+      "frontend/tokens.css", "frontend/screens/index.js")),
     ("module:backend/core", "API service core", "core",
      ("backend/app/main.py", "backend/app/routes.py", "backend/app/db.py",
       "backend/app/routers/__init__.py")),
@@ -60,17 +62,22 @@ _PLATFORM_GROUPS: list[tuple[str, str, str, tuple[str, ...]]] = [
 ]
 _EXAMPLE_FILES = {"frontend/screens/example.js", "backend/app/routers/examples.py"}
 
-# Adobe Spectrum: one hue per kind of box, the same in every picture.
+# One hue per kind of box, the same in every picture: Spectrum 2 palette steps that hold
+# white text (spectrum_tokens.py is generated from design/spectrum/).
+def _box(family: str, fill: int, stroke: int) -> str:
+    return f"fill:{_S2[family][fill]},stroke:{_S2[family][stroke]},color:#fff"
+
+
 _KIND_STYLE = {
-    "screen": "fill:#0265dc,stroke:#0054b6,color:#fff",
-    "api": "fill:#4046ca,stroke:#3236a3,color:#fff",
-    "generic": "fill:#7e84fa,stroke:#5c61d8,color:#fff",
-    "core": "fill:#464646,stroke:#222,color:#fff",
-    "shell": "fill:#6d6d6d,stroke:#464646,color:#fff",
-    "model": "fill:#0fb5ae,stroke:#0a8f89,color:#fff",
-    "db": "fill:#f68511,stroke:#c46a0d,color:#fff",
-    "actor": "fill:#eb1000,stroke:#b30c00,color:#fff",
-    "gateway": "fill:#222,stroke:#000,color:#fff",
+    "screen": _box("blue", 900, 1100),
+    "api": _box("indigo", 1000, 1200),
+    "generic": _box("indigo", 800, 1000),
+    "core": _box("gray", 700, 800),
+    "shell": _box("gray", 600, 700),
+    "model": _box("turquoise", 900, 1100),
+    "db": _box("orange", 900, 1100),
+    "actor": f"fill:{BRAND},stroke:{BRAND_DEEP},color:#fff",      # the product's own colour
+    "gateway": _box("gray", 800, 900),
 }
 
 _jobs: dict[str, asyncio.Task] = {}
@@ -555,7 +562,7 @@ def _sanitize(raw: str) -> str:
 
 
 def _theme(mermaid: str) -> str:
-    """ArchiLens's default blues become the Spectrum palette."""
+    """ArchiLens's default blues become the Spectrum 2 palette."""
     mermaid = re.sub(r"^\s*classDef .*$\n?", "", mermaid, flags=re.M)
     if mermaid.startswith("flowchart"):
         mermaid += "\n    classDef module " + _KIND_STYLE["screen"] + "\n    classDef small " + _KIND_STYLE["api"]

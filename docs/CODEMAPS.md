@@ -43,7 +43,7 @@ knows the real shape, and builds it before ArchiLens draws:
    router's imports of the models, and the model's SQL to the database.
 4. Each story becomes an ArchiLens **capability**: its screen plus the routers only it
    calls. ArchiLens draws capabilities as groups.
-5. ArchiLens's generators draw the result; Poiesis restyles it in the Spectrum palette (one
+5. ArchiLens's generators draw the result; Poiesis restyles it in the Spectrum 2 palette (one
    colour per kind of box) and turns the module view top-to-bottom so ten story groups sit
    side by side instead of in one tall column.
 

@@ -1,9 +1,10 @@
 "use client";
 
+import { palette, role } from "@/lib/spectrum-tokens";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
- * Renders a Mermaid diagram in the Spectrum look, with pan, zoom and clickable nodes.
+ * Renders a Mermaid diagram in the Spectrum 2 tokens, with pan, zoom and clickable nodes.
  *
  * Mermaid is loaded on first use (it is large) and initialised once. Clicks are
  * wired to the rendered DOM rather than through Mermaid's `click` directive, so the
@@ -25,30 +26,30 @@ function mermaid(): Promise<any> {
         er: { layoutDirection: "LR", fontSize: 13 },
         themeVariables: {
           fontSize: "14px",
-          primaryColor: "#F5F9FF",
-          primaryBorderColor: "#0265DC",
-          primaryTextColor: "#2C2C2C",
-          secondaryColor: "#F8F8F8",
-          tertiaryColor: "#FFFFFF",
-          lineColor: "#8E8E8E",
-          textColor: "#2C2C2C",
-          clusterBkg: "#F8F8F8",
-          clusterBorder: "#D5D5D5",
-          edgeLabelBackground: "#FFFFFF",
-          actorBkg: "#0265DC",
-          actorBorder: "#0054B6",
-          actorTextColor: "#FFFFFF",
-          actorLineColor: "#B1B1B1",
-          signalColor: "#4B4B4B",
-          signalTextColor: "#2C2C2C",
-          labelBoxBkgColor: "#FFF4E5",
-          labelBoxBorderColor: "#DA7B11",
-          noteBkgColor: "#FFF4E5",
-          noteBorderColor: "#DA7B11",
-          activationBkgColor: "#E9F2FD",
-          activationBorderColor: "#0265DC",
-          attributeBackgroundColorOdd: "#FFFFFF",
-          attributeBackgroundColorEven: "#F8F8F8",
+          primaryColor: role["accent-wash"],
+          primaryBorderColor: role.accent,
+          primaryTextColor: role.text,
+          secondaryColor: role["bg-layer-1"],
+          tertiaryColor: role["bg-base"],
+          lineColor: palette.gray[500],
+          textColor: role.text,
+          clusterBkg: role["bg-layer-1"],
+          clusterBorder: palette.gray[300],
+          edgeLabelBackground: role["bg-base"],
+          actorBkg: role.accent,
+          actorBorder: role["accent-hover"],
+          actorTextColor: role["bg-base"],
+          actorLineColor: palette.gray[400],
+          signalColor: role["text-subdued"],
+          signalTextColor: role.text,
+          labelBoxBkgColor: role["notice-wash"],
+          labelBoxBorderColor: role.notice,
+          noteBkgColor: role["notice-wash"],
+          noteBorderColor: role.notice,
+          activationBkgColor: role["accent-subtle"],
+          activationBorderColor: role.accent,
+          attributeBackgroundColorOdd: role["bg-base"],
+          attributeBackgroundColorEven: role["bg-layer-1"],
         },
       });
       return lib;

@@ -1,5 +1,6 @@
 "use client";
 
+import { palette, role } from "@/lib/spectrum-tokens";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { api, type PlaneBoard } from "@/lib/api";
@@ -81,7 +82,7 @@ export default function BoardPage({ params }: { params: { id: string } }) {
         <div className="flex flex-wrap gap-2">
           {project && (
             <a href={project.url} target="_blank" rel="noreferrer"
-               className="inline-flex items-center gap-1.5 rounded-full bg-signal px-4 py-1.5 text-[13px] font-medium text-white shadow-spectrum hover:bg-[#0054B6]">
+               className="inline-flex items-center gap-1.5 rounded-full bg-signal px-4 py-1.5 text-[13px] font-medium text-white shadow-spectrum hover:bg-signal-hover">
               Open in Plane <Icon name="external" size={12} />
             </a>
           )}
@@ -102,7 +103,7 @@ export default function BoardPage({ params }: { params: { id: string } }) {
 
       {board && !project ? (
         <div className="enter rounded-xl border border-dashed border-rule bg-paper px-8 py-14 text-center">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[#F5F9FF] text-signal"><Icon name="board" size={22} /></span>
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-signal-wash text-signal"><Icon name="board" size={22} /></span>
           <p className="mt-3 text-[16px] font-semibold">This idea is not in Plane yet</p>
           <p className="mx-auto mt-1 max-w-[52ch] text-[13px] text-graphite">
             New runs mirror themselves as soon as their backlog is approved. Press <b>Mirror to Plane</b> to bring this one in.
@@ -132,7 +133,7 @@ export default function BoardPage({ params }: { params: { id: string } }) {
             <div className="grid min-w-[980px] grid-cols-5 gap-3 px-1">
               {board.columns.map((col, ci) => {
                 const cards = col.cards.filter((k) => module === "all" || k.module === module);
-                const color = GROUP_COLOR[col.group] ?? "#8E8E8E";
+                const color = GROUP_COLOR[col.group] ?? palette.gray[500];
                 return (
                   <section key={col.id} className="flex min-h-[420px] flex-col rounded-xl border border-rule bg-mist/70">
                     <header className="flex items-center gap-2 border-b border-rule px-3 py-2.5">
@@ -156,7 +157,7 @@ export default function BoardPage({ params }: { params: { id: string } }) {
                               <div className="mt-2 flex flex-wrap gap-1">
                                 {k.labels.filter((l) => l.name !== "poiesis").map((l) => (
                                   <span key={l.name} className="rounded-full px-1.5 py-[1px] text-[10.5px] font-medium"
-                                        style={{ color: l.color ?? "#6E6E6E", background: `${l.color ?? "#6E6E6E"}18` }}>{l.name}</span>
+                                        style={{ color: l.color ?? role["text-muted"], background: `${l.color ?? role["text-muted"]}18` }}>{l.name}</span>
                                 ))}
                               </div>
                             )}

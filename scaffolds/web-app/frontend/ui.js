@@ -614,7 +614,11 @@ export function celebrate(from) {
   if (reduced() || typeof document === "undefined") return;
   const r = from && from.getBoundingClientRect ? from.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight * 0.3, width: 0, height: 0 };
   const x = r.left + r.width / 2, y = r.top + r.height / 2;
-  const colors = ["#0265dc", "#eb1000", "#0fb5ae", "#f68511", "#de3d82", "#7e84fa", "#72e06a"];
+  // The application's own colours, as the stylesheet resolves them in the theme in force.
+  const css = getComputedStyle(document.documentElement);
+  const colors = ["--accent", "--brand", "--chart-1", "--chart-3", "--chart-4", "--chart-2", "--chart-6"]
+    .map((name) => css.getPropertyValue(name).trim()).filter(Boolean);
+  if (!colors.length) colors.push("currentColor");
   for (let i = 0; i < 46; i++) {
     const angle = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 180;
     const p = h("span", { class: "confetti" });

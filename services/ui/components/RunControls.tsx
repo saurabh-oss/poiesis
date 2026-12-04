@@ -48,7 +48,7 @@ export default function RunControls({ run, onChange }: { run: RunDetail; onChang
         </div>
       )}
       {canRetry && (
-        <button type="button" disabled={busy} onClick={() => act("retry")} className="inline-flex items-center gap-1.5 rounded bg-signal px-3.5 py-1.5 text-[13px] font-medium text-paper hover:bg-[#0054B6] disabled:opacity-50">
+        <button type="button" disabled={busy} onClick={() => act("retry")} className="inline-flex items-center gap-1.5 rounded bg-signal px-3.5 py-1.5 text-[13px] font-medium text-paper hover:bg-signal-hover disabled:opacity-50">
           <Icon name="arrow" size={13} /> {busy ? "Continuing…" : "Continue from the last checkpoint"}
         </button>
       )}

@@ -1,8 +1,9 @@
 /* {{project_name}} — the application's design system. Written by Poiesis, and read-only.
  *
- * Adobe Spectrum: the grey ramp, Spectrum blue as the accent, Spectrum's semantic and
- * categorical colours, pill buttons, Source Sans 3 (Adobe's open face, bundled) and an
- * Adobe-red brand mark - the same identity as the Poiesis console.
+ * Built with Spectrum 2, Adobe's open-source design system: its palette in both colour
+ * schemes, its rounding, elevation and focus indicator (tokens.css, generated from Adobe's
+ * published design data), pill buttons, and Source Sans 3 (Adobe's open face, bundled).
+ * The same tokens as the Poiesis console. Not affiliated with or endorsed by Adobe.
  *
  * Plain CSS, no build step, no external fonts or icon libraries: everything a
  * screen needs is here and in ui.js. Screens compose the classes and kit
@@ -14,6 +15,9 @@
  * switched off for people who ask their system for reduced motion.
  */
 
+/* Spectrum 2's values, under --s2-* names. An @import has to come before every other rule. */
+@import url("tokens.css");
+
 @font-face {
   font-family: "Source Sans 3";
   font-style: normal;
@@ -22,68 +26,80 @@
   src: url("fonts/SourceSans3.woff2") format("woff2");
 }
 
-/* --- tokens: light (Spectrum) ------------------------------------------------ */
+/* --- tokens ------------------------------------------------------------------
+ * The names the kit and every screen use. Each takes a Spectrum 2 role or palette
+ * step from tokens.css; no colour is written out here. A dark scheme redefines the
+ * palette underneath, so only what is deliberately different in the dark is said
+ * again below.
+ */
 :root {
   color-scheme: light;
-  --bg: #f5f5f5;
-  --bg-mesh: radial-gradient(1100px 360px at 10% -12%, rgba(2, 101, 220, .09), transparent 60%),
-             radial-gradient(800px 300px at 96% -18%, rgba(82, 88, 228, .07), transparent 60%);
-  --surface: #ffffff;
-  --surface-2: #f8f8f8;
-  --surface-3: #eaeaea;
-  --glass: rgba(255, 255, 255, .8);
-  --sidebar: #1b1b1b;
-  --sidebar-2: #252525;
-  --sidebar-ink: #b8b8b8;
-  --sidebar-ink-strong: #ffffff;
+  --bg: var(--s2-bg-layer-1);
+  --bg-mesh: radial-gradient(1100px 360px at 10% -12%, color-mix(in srgb, var(--s2-blue-900) 9%, transparent), transparent 60%),
+             radial-gradient(800px 300px at 96% -18%, color-mix(in srgb, var(--s2-indigo-900) 7%, transparent), transparent 60%);
+  --surface: var(--s2-bg-layer-2);
+  --surface-2: var(--s2-gray-50);
+  --surface-3: var(--s2-gray-100);
+  --glass: color-mix(in srgb, var(--surface) 80%, transparent);
+  /* The sidebar is dark in both schemes. */
+  --sidebar: var(--s2-static-sidebar);
+  --sidebar-2: var(--s2-static-sidebar-raised);
+  --sidebar-ink: var(--s2-static-sidebar-text);
+  --sidebar-ink-strong: var(--s2-static-sidebar-text-strong);
+  --sidebar-accent: var(--s2-static-sidebar-accent);
   --sidebar-hover: rgba(255, 255, 255, .07);
 
-  --ink: #222222;
-  --ink-2: #4b4b4b;
-  --muted: #6e6e6e;
-  --faint: #8f8f8f;
-  --rule: #e1e1e1;
-  --rule-strong: #cacaca;
+  --ink: var(--s2-text);
+  --ink-2: var(--s2-text-subdued);
+  --muted: var(--s2-text-muted);
+  --faint: var(--s2-text-faint);
+  --rule: var(--s2-border);
+  --rule-strong: var(--s2-border-strong);
 
-  --brand: #eb1000;          /* Adobe red: the brand mark only */
-  --accent: #0265dc;         /* Spectrum blue-800 */
-  --accent-2: #5258e4;       /* Spectrum indigo */
-  --accent-3: #893de7;       /* Spectrum purple */
-  --accent-hover: #0054b6;
+  /* --brand, the product's own colour for the mark, comes with tokens.css (design/brand.json). */
+  --accent: var(--s2-accent);
+  --accent-2: var(--s2-indigo-900);
+  --accent-3: var(--s2-purple-900);
+  --accent-hover: var(--s2-accent-hover);
   --accent-ink: #ffffff;
-  --accent-wash: #e5f0fe;
-  --grad: linear-gradient(135deg, #0265dc 0%, #3b63fb 55%, #5258e4 100%);
-  --grad-soft: linear-gradient(135deg, rgba(2, 101, 220, .12), rgba(82, 88, 228, .10));
-  --spot: rgba(2, 101, 220, .07);
+  --accent-wash: var(--s2-accent-subtle);
+  --accent-fill: var(--s2-accent-fill);
+  /* Under white text: a primary button, a meter, the progress bar. */
+  --grad: linear-gradient(135deg, var(--s2-accent-fill-hover) 0%, var(--s2-accent-fill) 55%, var(--s2-indigo-900) 100%);
+  --grad-soft: linear-gradient(135deg, color-mix(in srgb, var(--s2-blue-900) 12%, transparent), color-mix(in srgb, var(--s2-indigo-900) 10%, transparent));
+  --spot: color-mix(in srgb, var(--s2-accent) 7%, transparent);
 
-  --ok: #007a4d;
-  --ok-2: #2d9d78;
-  --ok-wash: #e6f6ef;
-  --warn: #b35f00;
-  --warn-2: #e68619;
-  --warn-wash: #fff4e5;
-  --down: #d31510;
-  --down-2: #e34850;
-  --down-wash: #ffebe9;
-  --info: #0265dc;
-  --info-2: #378ef0;
-  --info-wash: #e5f0fe;
+  /* Positive, notice, negative, informative: the text and line colour (4.5:1 on a
+     surface), the shape colour (3:1), and the wash a badge or a notice sits on. */
+  --ok: var(--s2-positive);
+  --ok-2: var(--s2-positive-visual);
+  --ok-wash: var(--s2-positive-wash);
+  --warn: var(--s2-notice);
+  --warn-2: var(--s2-notice-visual);
+  --warn-wash: var(--s2-notice-wash);
+  --down: var(--s2-negative);
+  --down-2: var(--s2-negative-visual);
+  --down-wash: var(--s2-negative-wash);
+  --info: var(--s2-informative);
+  --info-2: var(--s2-informative-visual);
+  --info-wash: var(--s2-accent-wash);
 
-  /* Spectrum's categorical palette */
-  --chart-1: #0fb5ae; --chart-2: #4046ca; --chart-3: #f68511; --chart-4: #de3d82;
-  --chart-5: #7e84fa; --chart-6: #72e06a; --chart-7: #147af3; --chart-8: #7326d3;
+  /* Eight hues for charts, from Spectrum 2's palette */
+  --chart-1: var(--s2-chart-1); --chart-2: var(--s2-chart-2); --chart-3: var(--s2-chart-3); --chart-4: var(--s2-chart-4);
+  --chart-5: var(--s2-chart-5); --chart-6: var(--s2-chart-6); --chart-7: var(--s2-chart-7); --chart-8: var(--s2-chart-8);
 
-  --r-sm: 4px;
-  --r: 8px;
-  --r-lg: 12px;
-  --r-xl: 16px;
+  --r-sm: var(--s2-radius-sm);
+  --r: var(--s2-radius);
+  --r-lg: var(--s2-radius-lg);
+  --r-xl: var(--s2-radius-xl);
 
-  --sh-xs: 0 1px 2px rgba(0, 0, 0, .06);
-  --sh-sm: 0 1px 3px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .04);
-  --sh-md: 0 6px 14px -4px rgba(0, 0, 0, .10), 0 2px 5px -2px rgba(0, 0, 0, .06);
-  --sh-lg: 0 18px 30px -10px rgba(0, 0, 0, .16), 0 6px 12px -6px rgba(0, 0, 0, .06);
+  /* Spectrum 2's three elevations; --sh-xl is deeper than its deepest, for a dialog over a scrim. */
+  --sh-xs: var(--s2-shadow-emphasized);
+  --sh-sm: var(--s2-shadow-emphasized);
+  --sh-md: var(--s2-shadow-elevated);
+  --sh-lg: var(--s2-shadow-dragged);
   --sh-xl: 0 30px 60px -18px rgba(0, 0, 0, .30);
-  --glow: 0 0 0 1px rgba(2, 101, 220, .22), 0 10px 30px -10px rgba(2, 101, 220, .45);
+  --glow: 0 0 0 1px color-mix(in srgb, var(--s2-accent) 22%, transparent), 0 10px 30px -10px color-mix(in srgb, var(--s2-accent) 45%, transparent);
 
   --ease: cubic-bezier(.16, 1, .3, 1);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
@@ -92,76 +108,27 @@
   --mono: "Source Code Pro", ui-monospace, "Cascadia Code", Menlo, monospace;
 }
 
-/* --- tokens: dark (chosen, or the system's when nothing is chosen) ---------- */
+/* --- tokens: dark (chosen, or the system's when nothing is chosen) ----------
+ * tokens.css has already swapped the palette; these are the few choices that are
+ * different in the dark, not darker versions of the same ones.
+ */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #1b1b1b;
-  --bg-mesh: radial-gradient(1100px 360px at 10% -12%, rgba(75, 156, 245, .14), transparent 60%),
-             radial-gradient(800px 300px at 96% -18%, rgba(125, 132, 250, .10), transparent 60%);
-  --surface: #252525;
-  --surface-2: #2c2c2c;
-  --surface-3: #323232;
-  --glass: rgba(37, 37, 37, .82);
-  --sidebar: #111111;
-  --sidebar-2: #1b1b1b;
-  --ink: #ebebeb;
-  --ink-2: #c6c6c6;
-  --muted: #a2a2a2;
-  --faint: #7c7c7c;
-  --rule: #393939;
-  --rule-strong: #4a4a4a;
-  --accent: #4b9cf5;
-  --accent-2: #7e84fa;
-  --accent-3: #a873e9;
-  --accent-hover: #5aa9fa;
-  --accent-ink: #111111;
-  --accent-wash: #0f2a4d;
-  --grad: linear-gradient(135deg, #1473e6 0%, #3b63fb 55%, #5258e4 100%);
-  --spot: rgba(75, 156, 245, .10);
-  --ok: #2d9d78; --ok-2: #33ab84; --ok-wash: #0e2a20;
-  --warn: #f29423; --warn-2: #e68619; --warn-wash: #2e2111;
-  --down: #f56c6c; --down-2: #ec5b62; --down-wash: #331818;
-  --info: #4b9cf5; --info-2: #5aa9fa; --info-wash: #0f2a4d;
-  --sh-xs: 0 1px 2px rgba(0, 0, 0, .5);
-  --sh-sm: 0 1px 3px rgba(0, 0, 0, .55);
-  --sh-md: 0 8px 18px -4px rgba(0, 0, 0, .6);
-  --sh-lg: 0 20px 36px -8px rgba(0, 0, 0, .7);
+  --surface-2: var(--s2-gray-100);
+  --surface-3: var(--s2-gray-200);
+  --sidebar: var(--s2-static-sidebar-deep);
+  --sidebar-2: var(--s2-static-sidebar);
+  --grad: linear-gradient(135deg, var(--s2-accent-fill-hover) 0%, var(--s2-accent-fill) 55%, var(--s2-indigo-800) 100%);
   --sh-xl: 0 32px 64px -16px rgba(0, 0, 0, .8);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #1b1b1b;
-    --bg-mesh: radial-gradient(1100px 360px at 10% -12%, rgba(75, 156, 245, .14), transparent 60%),
-               radial-gradient(800px 300px at 96% -18%, rgba(125, 132, 250, .10), transparent 60%);
-    --surface: #252525;
-    --surface-2: #2c2c2c;
-    --surface-3: #323232;
-    --glass: rgba(37, 37, 37, .82);
-    --sidebar: #111111;
-    --sidebar-2: #1b1b1b;
-    --ink: #ebebeb;
-    --ink-2: #c6c6c6;
-    --muted: #a2a2a2;
-    --faint: #7c7c7c;
-    --rule: #393939;
-    --rule-strong: #4a4a4a;
-    --accent: #4b9cf5;
-    --accent-2: #7e84fa;
-    --accent-3: #a873e9;
-    --accent-hover: #5aa9fa;
-    --accent-ink: #111111;
-    --accent-wash: #0f2a4d;
-    --grad: linear-gradient(135deg, #1473e6 0%, #3b63fb 55%, #5258e4 100%);
-    --spot: rgba(75, 156, 245, .10);
-    --ok: #2d9d78; --ok-2: #33ab84; --ok-wash: #0e2a20;
-    --warn: #f29423; --warn-2: #e68619; --warn-wash: #2e2111;
-    --down: #f56c6c; --down-2: #ec5b62; --down-wash: #331818;
-    --info: #4b9cf5; --info-2: #5aa9fa; --info-wash: #0f2a4d;
-    --sh-xs: 0 1px 2px rgba(0, 0, 0, .5);
-    --sh-sm: 0 1px 3px rgba(0, 0, 0, .55);
-    --sh-md: 0 8px 18px -4px rgba(0, 0, 0, .6);
-    --sh-lg: 0 20px 36px -8px rgba(0, 0, 0, .7);
+    --surface-2: var(--s2-gray-100);
+    --surface-3: var(--s2-gray-200);
+    --sidebar: var(--s2-static-sidebar-deep);
+    --sidebar-2: var(--s2-static-sidebar);
+    --grad: linear-gradient(135deg, var(--s2-accent-fill-hover) 0%, var(--s2-accent-fill) 55%, var(--s2-indigo-800) 100%);
     --sh-xl: 0 32px 64px -16px rgba(0, 0, 0, .8);
   }
 }
@@ -179,7 +146,7 @@ body {
   -webkit-font-smoothing: antialiased;
   transition: background-color .3s var(--ease), color .3s var(--ease);
 }
-::selection { background: rgba(2, 101, 220, .22); }
+::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 h1, h2, h3 { color: var(--ink); }
 h2 { margin: 0 0 3px; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
 h3 { margin: 0 0 3px; font-size: 14.5px; font-weight: 650; }
@@ -192,14 +159,14 @@ a:hover { text-decoration: underline; }
 .nowrap { white-space: nowrap; }
 .right { text-align: right; }
 .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: var(--s2-focus-ring-thickness) solid var(--s2-focus-ring-color); outline-offset: var(--s2-focus-ring-gap); border-radius: 6px; }
 
 /* --- top progress bar (every API call) --------------------------------------- */
 .progress {
   position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 100; pointer-events: none;
   background: var(--grad); transform-origin: 0 50%; transform: scaleX(0); opacity: 0;
   transition: transform .4s var(--ease), opacity .3s ease;
-  box-shadow: 0 0 12px rgba(2, 101, 220, .6);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 .progress.active { opacity: 1; transform: scaleX(.72); transition: transform 8s cubic-bezier(.1, .8, .2, 1), opacity .2s; }
 .progress.done { opacity: 0; transform: scaleX(1); }
@@ -218,7 +185,7 @@ a:hover { text-decoration: underline; }
 }
 .sidebar::before {
   content: ""; position: absolute; inset: -120px -60px auto auto; width: 260px; height: 260px;
-  background: radial-gradient(circle, rgba(75, 156, 245, .22), transparent 70%); pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--sidebar-accent) 22%, transparent), transparent 70%); pointer-events: none;
   animation: float 14s ease-in-out infinite;
 }
 .brand {
@@ -230,7 +197,7 @@ a:hover { text-decoration: underline; }
   width: 32px; height: 32px; border-radius: 7px; flex: none;
   background: var(--brand); display: grid; place-items: center;
   color: #fff; font-size: 14px; font-weight: 800; letter-spacing: -.02em;
-  box-shadow: 0 6px 16px -6px rgba(235, 16, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .22);
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--brand) 75%, transparent), inset 0 1px 0 rgba(255, 255, 255, .22);
 }
 .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app.collapsed .brand-name, .app.collapsed .nav-text, .app.collapsed .nav-label,
@@ -248,7 +215,7 @@ a:hover { text-decoration: underline; }
 .search-trigger::after { display: none; }
 
 .nav { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
-.nav-label { padding: 10px 10px 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #5d6679; }
+.nav-label { padding: 10px 10px 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--s2-static-sidebar-text-muted); }
 .nav a {
   position: relative; display: flex; align-items: center; gap: 11px;
   padding: 8px 10px; border-radius: 10px;
@@ -258,15 +225,15 @@ a:hover { text-decoration: underline; }
 .nav a:hover { background: var(--sidebar-hover); color: var(--sidebar-ink-strong); transform: translateX(2px); text-decoration: none; }
 .nav a.active {
   color: #fff; font-weight: 600;
-  background: linear-gradient(90deg, rgba(75, 156, 245, .26), rgba(75, 156, 245, .06));
-  box-shadow: inset 0 0 0 1px rgba(75, 156, 245, .25);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sidebar-accent) 26%, transparent), color-mix(in srgb, var(--sidebar-accent) 6%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sidebar-accent) 25%, transparent);
 }
 .nav a.active::before {
   content: ""; position: absolute; left: -4px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px;
-  background: var(--grad); box-shadow: 0 0 10px rgba(75, 156, 245, .9);
+  background: var(--grad); box-shadow: 0 0 10px color-mix(in srgb, var(--sidebar-accent) 90%, transparent);
 }
 .nav-icon { width: 18px; height: 18px; flex: none; opacity: .8; }
-.nav a.active .nav-icon { opacity: 1; color: #9dc7ff; }
+.nav a.active .nav-icon { opacity: 1; color: var(--s2-static-sidebar-accent-strong); }
 .nav-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sidebar-foot { margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 0 6px; }
 .sidebar-foot .icon-btn { color: var(--sidebar-ink); border-color: rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .04); }
@@ -278,9 +245,9 @@ a:hover { text-decoration: underline; }
   font-size: 11.5px; font-family: var(--mono); color: var(--faint);
 }
 .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
-.status[data-state="ok"] { color: #4ade80; }
-.status[data-state="ok"]::before { box-shadow: 0 0 0 0 rgba(74, 222, 128, .6); animation: ping 2.4s var(--ease) infinite; }
-.status[data-state="down"] { color: #fb7185; }
+.status[data-state="ok"] { color: var(--s2-static-sidebar-positive); }
+.status[data-state="ok"]::before { box-shadow: 0 0 0 0 color-mix(in srgb, var(--s2-static-sidebar-positive) 60%, transparent); animation: ping 2.4s var(--ease) infinite; }
+.status[data-state="down"] { color: var(--s2-static-sidebar-negative); }
 
 /* --- content ------------------------------------------------------------------- */
 .content { min-width: 0; display: flex; flex-direction: column; }
@@ -323,7 +290,7 @@ main { padding: 26px 34px 72px; position: relative; }
 .section-head h2 svg { width: 18px; height: 18px; color: var(--accent); }
 .card { padding: 16px 18px; transition: box-shadow .25s var(--ease), transform .25s var(--ease), border-color .25s var(--ease); }
 a.card, .card.interactive { cursor: pointer; color: inherit; text-decoration: none; }
-a.card:hover, .card.interactive:hover { box-shadow: var(--sh-lg); transform: translateY(-3px); border-color: rgba(2, 101, 220, .35); }
+a.card:hover, .card.interactive:hover { box-shadow: var(--sh-lg); transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
 
 .stack > * + * { margin-top: 12px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
@@ -339,15 +306,15 @@ a.card:hover, .card.interactive:hover { box-shadow: var(--sh-lg); transform: tra
 .hero {
   position: relative; overflow: hidden; border-radius: var(--r-xl);
   padding: 26px 28px; color: #fff; isolation: isolate;
-  background: linear-gradient(120deg, #0a2d6b 0%, #0265dc 46%, #3b63fb 74%, #5258e4 100%);
+  background: linear-gradient(120deg, var(--s2-static-band-1) 0%, var(--s2-static-band-2) 46%, var(--s2-static-band-3) 74%, var(--s2-static-band-4) 100%);
   box-shadow: var(--sh-lg);
 }
 .hero::before, .hero::after {
   content: ""; position: absolute; z-index: -1; border-radius: 50%; filter: blur(40px); opacity: .55;
   animation: float 12s ease-in-out infinite;
 }
-.hero::before { width: 320px; height: 320px; right: -60px; top: -120px; background: #4b9cf5; }
-.hero::after { width: 240px; height: 240px; left: 34%; bottom: -170px; background: #eb1000; opacity: .28; animation-delay: -6s; }
+.hero::before { width: 320px; height: 320px; right: -60px; top: -120px; background: var(--s2-static-band-glow); }
+.hero::after { width: 240px; height: 240px; left: 34%; bottom: -170px; background: var(--brand); opacity: .28; animation-delay: -6s; }
 .hero-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: rgba(255, 255, 255, .78); }
 .hero-eyebrow svg { width: 15px; height: 15px; }
 .hero h2 { color: #fff; font-size: 26px; font-weight: 750; letter-spacing: -.025em; margin: 6px 0 4px; }
@@ -360,7 +327,7 @@ a.card:hover, .card.interactive:hover { box-shadow: var(--sh-lg); transform: tra
 .hero-stat span { font-size: 12px; color: rgba(255, 255, 255, .78); }
 .hero button.secondary { background: rgba(255, 255, 255, .14); color: #fff; border-color: rgba(255, 255, 255, .28); }
 .hero button.secondary:hover:not(:disabled) { background: rgba(255, 255, 255, .24); color: #fff; }
-.hero button:not(.secondary):not(.ghost) { background: #fff; color: #0265dc; border-color: #fff; }
+.hero button:not(.secondary):not(.ghost) { background: #fff; color: var(--s2-static-band-2); border-color: #fff; }
 
 /* Stat tiles. */
 .stats { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
@@ -560,11 +527,11 @@ button {
   padding: 7px 16px; border-radius: 999px; cursor: pointer; min-height: 34px;
   color: #fff; background: var(--grad); background-size: 140% 140%;
   border: 1px solid transparent;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, .1), 0 6px 14px -6px rgba(2, 101, 220, .6), inset 0 1px 0 rgba(255, 255, 255, .22);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .1), 0 6px 14px -6px color-mix(in srgb, var(--accent) 60%, transparent), inset 0 1px 0 rgba(255, 255, 255, .22);
   transition: background-position .5s var(--ease), box-shadow .25s var(--ease), transform .15s var(--ease), opacity .2s;
 }
 button svg { width: 16px; height: 16px; flex: none; }
-button:hover:not(:disabled) { background-position: 100% 50%; box-shadow: 0 2px 4px rgba(16, 24, 40, .1), 0 10px 22px -8px rgba(2, 101, 220, .75), inset 0 1px 0 rgba(255, 255, 255, .22); }
+button:hover:not(:disabled) { background-position: 100% 50%; box-shadow: 0 2px 4px rgba(16, 24, 40, .1), 0 10px 22px -8px color-mix(in srgb, var(--accent) 75%, transparent), inset 0 1px 0 rgba(255, 255, 255, .22); }
 button:active:not(:disabled) { transform: scale(.97); }
 button:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
 button::after {
@@ -578,7 +545,7 @@ button.secondary { background: var(--surface); color: var(--ink-2); border-color
 button.secondary:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); border-color: var(--faint); box-shadow: var(--sh-sm); }
 button.danger { background: var(--surface); color: var(--down); border-color: var(--rule-strong); box-shadow: var(--sh-xs); }
 button.danger:hover:not(:disabled) { background: var(--down-wash); border-color: var(--down-2); box-shadow: var(--sh-sm); }
-button.danger.solid { background: linear-gradient(135deg, var(--down-2), #e11d48); color: #fff; border-color: transparent; }
+button.danger.solid { background: linear-gradient(135deg, var(--s2-negative-fill), var(--s2-negative-fill-hover)); color: #fff; border-color: transparent; }
 button.ghost { background: transparent; color: var(--accent); border-color: transparent; box-shadow: none; }
 button.ghost:hover:not(:disabled) { background: var(--accent-wash); box-shadow: none; }
 button.sm { padding: 4px 12px; font-size: 12.5px; min-height: 28px; }
@@ -588,7 +555,7 @@ button.sm { padding: 4px 12px; font-size: 12.5px; min-height: 28px; }
 }
 .icon-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); box-shadow: var(--sh-xs); }
 .ripple { position: absolute; border-radius: 50%; transform: scale(0); background: rgba(255, 255, 255, .45); animation: ripple .6s var(--ease); pointer-events: none; }
-button.secondary .ripple, button.ghost .ripple, .icon-btn .ripple, .chip .ripple { background: rgba(2, 101, 220, .18); }
+button.secondary .ripple, button.ghost .ripple, .icon-btn .ripple, .chip .ripple { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 
 /* --- tooltips: any element with data-tip ---------------------------------------- */
 [data-tip] { position: relative; }
@@ -648,8 +615,8 @@ button.secondary .ripple, button.ghost .ripple, .icon-btn .ripple, .chip .ripple
 .bar-label { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar-track { height: 10px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
 .bar-fill { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--grad); transition: width 1s var(--ease); }
-.bar-ok { background: linear-gradient(90deg, var(--ok-2), #4ade80); } .bar-warn { background: linear-gradient(90deg, var(--warn-2), #fbbf24); }
-.bar-down { background: linear-gradient(90deg, var(--down-2), #fb7185); } .bar-info { background: linear-gradient(90deg, var(--info-2), #60a5fa); }
+.bar-ok { background: linear-gradient(90deg, var(--ok-2), var(--s2-green-600)); } .bar-warn { background: linear-gradient(90deg, var(--warn-2), var(--s2-orange-500)); }
+.bar-down { background: linear-gradient(90deg, var(--down-2), var(--s2-red-600)); } .bar-info { background: linear-gradient(90deg, var(--info-2), var(--s2-blue-600)); }
 .bar-value { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 .bar:hover .bar-fill { filter: brightness(1.1) saturate(1.15); }
 .bar.clickable { cursor: pointer; border-radius: 8px; }
@@ -695,9 +662,9 @@ button.secondary .ripple, button.ghost .ripple, .icon-btn .ripple, .chip .ripple
 
 .meter { height: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; min-width: 60px; }
 .meter > span { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--grad); transition: width 1s var(--ease); }
-.meter.ok > span { background: linear-gradient(90deg, var(--ok-2), #4ade80); }
-.meter.warn > span { background: linear-gradient(90deg, var(--warn-2), #fbbf24); }
-.meter.down > span { background: linear-gradient(90deg, var(--down-2), #fb7185); }
+.meter.ok > span { background: linear-gradient(90deg, var(--ok-2), var(--s2-green-600)); }
+.meter.warn > span { background: linear-gradient(90deg, var(--warn-2), var(--s2-orange-500)); }
+.meter.down > span { background: linear-gradient(90deg, var(--down-2), var(--s2-red-600)); }
 .meter-row { display: flex; align-items: center; gap: 10px; }
 .meter-row .meter { flex: 1; }
 .meter-row span.faint { min-width: 38px; text-align: right; }
@@ -719,7 +686,7 @@ button.secondary .ripple, button.ghost .ripple, .icon-btn .ripple, .chip .ripple
 /* --- kanban --------------------------------------------------------------------- */
 .kanban { display: grid; gap: 14px; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); overflow-x: auto; padding-bottom: 6px; }
 .kanban-col { background: var(--surface-2); border: 1px solid var(--rule); border-radius: var(--r-lg); padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 240px; transition: background .2s, border-color .2s, box-shadow .2s; }
-.kanban-col.over { background: var(--accent-wash); border-color: var(--accent); box-shadow: inset 0 0 0 2px rgba(2, 101, 220, .25); }
+.kanban-col.over { background: var(--accent-wash); border-color: var(--accent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
 .kanban-head { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 13px; padding: 2px 4px 4px; }
 .kanban-head .count-pill { margin-left: auto; }
 .kanban-cards { display: flex; flex-direction: column; gap: 9px; max-height: 560px; overflow-y: auto; padding: 2px; }
@@ -817,7 +784,7 @@ button:not(.secondary):not(.ghost):not(.danger):not(.search-trigger) kbd { color
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
-@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, .55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); } }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--s2-static-sidebar-positive) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--s2-static-sidebar-positive) 0%, transparent); } }
 @keyframes float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-14px, 12px); } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
