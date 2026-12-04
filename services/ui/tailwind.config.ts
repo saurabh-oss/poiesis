@@ -27,9 +27,11 @@ export default {
       },
       fontFamily: {
         // Adobe Clean is proprietary; Source Sans and Source Code are Adobe's own
-        // open faces and the closest honest match.
-        sans: ["'Source Sans 3'", "'Adobe Clean'", "system-ui", "sans-serif"],
-        mono: ["'Source Code Pro'", "ui-monospace", "monospace"],
+        // open faces (OFL) and the closest honest match. Both are bundled from
+        // @fontsource-variable (imported in app/layout.tsx), so the console asks
+        // no font CDN for anything and looks the same offline.
+        sans: ["'Source Sans 3 Variable'", "'Source Sans 3'", "system-ui", "sans-serif"],
+        mono: ["'Source Code Pro Variable'", "'Source Code Pro'", "ui-monospace", "monospace"],
       },
       borderRadius: {
         // Spectrum's regular corner radius.

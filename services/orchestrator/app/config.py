@@ -11,10 +11,12 @@ class Settings(BaseSettings):
 
     poiesis_llm_profile: Literal["local", "groq", "cloud"] = "local"
 
-    ollama_base_url: str = "http://ollama:11434"
-    poiesis_model_reasoning: str = "ollama/qwen2.5:14b-instruct"
-    poiesis_model_coding: str = "ollama/qwen2.5-coder:14b"
-    poiesis_model_fast: str = "ollama/qwen2.5:7b-instruct"
+    # The same defaults as .env.example, so a setting left out of .env means what
+    # the documentation says it means. Ollama runs on the host, not in compose.
+    ollama_base_url: str = "http://host.docker.internal:11434"
+    poiesis_model_reasoning: str = "ollama/qwen3.6:35b-a3b"
+    poiesis_model_coding: str = "ollama/qwen3.6:35b-a3b-coding"
+    poiesis_model_fast: str = "ollama/qwen3.6:35b-a3b"
     poiesis_model_embed: str = "ollama/nomic-embed-text"
     poiesis_model_vision: str = "ollama/gemma4:12b"
 
@@ -96,6 +98,11 @@ class Settings(BaseSettings):
     # batch past it. 128 keeps each batch well inside the limit at a modest cost.
     poiesis_local_num_batch: int = 128
 
+    # Browser origins allowed to call this API (CORS), comma-separated. The API has
+    # no sign-in, so a page from any other origin - any site open in the same
+    # browser - must not be able to start runs or answer gates. "*" allows all.
+    poiesis_cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+
     # Engine. One run at a time on a single GPU; more only makes both slower.
     poiesis_max_concurrent_runs: int = 1
     poiesis_restart_deployments_on_boot: bool = True
@@ -141,7 +148,7 @@ def pack() -> dict:
     """Domain pack: gate policy, definition of done, agent tone. Swappable per org."""
     path = Path(settings().poiesis_pack)
     if not path.exists():
-        path = Path(__file__).parent.parent / settings().poiesis_pack
+        path = _platform_root() / settings().poiesis_pack
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
@@ -168,9 +175,23 @@ def archetype(name: str | None = None) -> dict:
     return {"name": name, **chosen}
 
 
+def _platform_root() -> Path:
+    """The directory that holds packs/ and scaffolds/.
+
+    They exist once, at the repository root. The image copies them next to app/
+    (/app/packs, /app/scaffolds) and the compose file mounts the repository's over
+    them; on a checkout they are three levels above this file.
+    """
+    here = Path(__file__).resolve()
+    for base in (here.parents[1], *here.parents[3:4]):
+        if (base / "scaffolds").is_dir():
+            return base
+    return here.parents[1]
+
+
 def scaffold_root() -> Path:
     """Where the scaffold templates live, mirroring how packs are resolved."""
     local = Path("scaffolds")
     if local.is_dir():
         return local
-    return Path(__file__).parent.parent / "scaffolds"
+    return _platform_root() / "scaffolds"

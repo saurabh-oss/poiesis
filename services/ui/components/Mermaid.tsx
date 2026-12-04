@@ -19,7 +19,7 @@ function mermaid(): Promise<any> {
         startOnLoad: false,
         securityLevel: "strict",
         theme: "base",
-        fontFamily: "'Source Sans 3', 'Adobe Clean', system-ui, sans-serif",
+        fontFamily: "'Source Sans 3 Variable', 'Source Sans 3', system-ui, sans-serif",
         flowchart: { curve: "basis", padding: 14, nodeSpacing: 34, rankSpacing: 56, htmlLabels: true },
         sequence: { mirrorActors: false, actorMargin: 60, messageFontSize: 13 },
         er: { layoutDirection: "LR", fontSize: 13 },

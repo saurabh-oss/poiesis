@@ -5,7 +5,10 @@ scripted. The live OpenAPI description is at http://localhost:8080/docs; this pa
 the endpoints by what you would use them for and says what they do that the schema cannot.
 
 There is no authentication. The orchestrator is meant to be reached from the same machine
-(see "Deliberately not built yet" in `ARCHITECTURE.md`).
+(see "Deliberately not built yet" in `ARCHITECTURE.md`): its port binds to 127.0.0.1
+(`POIESIS_BIND`), and a browser is answered only when the calling page's origin is listed in
+`POIESIS_CORS_ORIGINS`, the control room's by default. See
+[OPERATIONS.md](OPERATIONS.md#who-can-reach-it).
 
 ## Runs
 
@@ -117,6 +120,7 @@ See `PLANE.md`.
 | GET | `/api/knowledge/lessons` | Lessons distilled from failed or repaired stories |
 | GET | `/api/knowledge/stats` | Node counts by type and vectors per collection |
 | GET | `/api/knowledge/runs/{id}/graph` | What one run added to the graph |
+| GET | `/api/knowledge/graph?limit=300` | The graph's edges as rows (from, relation, to), for drawing it or for other tools |
 | POST / GET | `/api/knowledge/reindex` | Embed every component into the vector index (background) / its progress |
 
 ## The executive board

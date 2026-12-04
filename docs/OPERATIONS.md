@@ -32,14 +32,32 @@ lives in is most of the diagnosis.
 | 5432, 6379 | Postgres, Redis (platform) |
 | 9000 / 9001 | MinIO API / console (unused) |
 
+### Who can reach it
+
+Every port above binds to `POIESIS_BIND`, which is `127.0.0.1` unless `.env` says otherwise:
+the control room, the API and the databases answer on this machine only. Generated apps do
+the same through `POIESIS_DEPLOY_BIND`. The API has no sign-in and the orchestrator holds the
+Docker socket, so whoever can reach port 8080 can run code on the machine; widen
+`POIESIS_BIND` only on a network you trust, or put a reverse proxy with sign-in in front.
+Containers are not affected: they reach the same ports through `host.docker.internal`.
+
+The API also answers a browser only when the page calling it came from an address in
+`POIESIS_CORS_ORIGINS` (`http://localhost:3000` and `http://127.0.0.1:3000` by default), so a
+page from anywhere else, open in the same browser, cannot start a run or answer a gate. If
+the control room is opened at another address, add that address there and restart the
+orchestrator. Scripts and `curl` are not browsers and are not affected.
+
 ## Starting everything after a reboot
 
 Docker Desktop does not start on its own on this machine, and Ollama must be started by the
 script rather than the tray app. In order:
 
 ```powershell
-# 1. Docker Desktop (wait until `docker info` answers)
-Start-Process "C:\Program Files\Docker\Docker\Docker Desktop.exe"
+# 1. Docker Desktop (wait until `docker info` answers). A per-user install lives under
+#    %LOCALAPPDATA%\Programs\DockerDesktop; an all-users install under C:\Program Files\Docker\Docker.
+$dd = "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe"
+if (-not (Test-Path $dd)) { $dd = "C:\Program Files\Docker\Docker\Docker Desktop.exe" }
+Start-Process $dd
 
 # 2. Ollama: kills the tray app and any orphaned runners, starts `ollama serve` with the
 #    settings Poiesis needs (see below)

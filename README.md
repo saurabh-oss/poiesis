@@ -100,7 +100,7 @@ See [docs/FINANCE.md](docs/FINANCE.md), which also says how the next department 
 
 ## MVP mode: screens first
 
-`POIESIS_PACK=packs/mvp.yaml` (the default in `.env`) trades backend rigour for a product a
+`POIESIS_PACK=packs/mvp.yaml` (the default in `.env.example`) trades backend rigour for a product a
 visitor can be impressed by within an hour on local models:
 
 1. **Foundation stage** (after scaffold, before any story). The Foundation Developer writes
@@ -221,6 +221,11 @@ start http://localhost:3000
 Optional, for the Boards page: start Plane and run `python scripts\plane-bootstrap.py`
 ([docs/PLANE.md](docs/PLANE.md)). After a reboot, follow the start order in
 [docs/OPERATIONS.md](docs/OPERATIONS.md).
+
+Every port the platform publishes binds to 127.0.0.1 (`POIESIS_BIND`), and the API answers
+browsers only from the control room's own address (`POIESIS_CORS_ORIGINS`): nothing is
+authenticated yet, so nothing is on your network until you put it there
+([docs/OPERATIONS.md](docs/OPERATIONS.md#who-can-reach-it)).
 
 Two settings decide whether the first run works. `POIESIS_WORKSPACE_HOST_ROOT` must be the
 absolute path to this repo's `workspaces` folder as **Windows** sees it — the test sandbox
@@ -465,9 +470,9 @@ scaffolds/_overlays/         What a pack lays over it: enterprise (kernel, conne
 tools/finance/               Compose a finance application without a run; drive the kit and the work screens in a browser
 tools/executive/             Rehearse an idea down the value stream without a model; check the executive board in a browser
 packs/                       Domain packs: gates, build and review policy, definition of done
-                             (both are mounted into the orchestrator by the compose file; the copies
-                             under services/orchestrator/ are what its image carries without the mount —
-                             keep them in step)
+                             (packs/ and scaffolds/ exist once, here: the orchestrator's image is
+                             built from the repository root and copies them, and the compose file
+                             mounts them over that copy so an edit needs no rebuild)
 docs/                        Setup, operations, architecture, agents, checks, API, maps, boards, case study
 workspaces/                  One git repository per run (not committed)
 ```

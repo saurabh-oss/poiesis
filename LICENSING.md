@@ -6,7 +6,7 @@ split by what ends up inside the applications Poiesis builds.
 | What | Licence | Where |
 |---|---|---|
 | The platform: orchestrator, control room, indexer, agent prompts, packs, scripts, site, docs | [Elastic License 2.0](LICENSE) | everything not listed below |
-| What Poiesis copies into every generated application: the web-app scaffold, the enterprise kernel and the connectors | [Apache License 2.0](scaffolds/LICENSE) | `scaffolds/` and its copy in `services/orchestrator/scaffolds/` |
+| What Poiesis copies into every generated application: the web-app scaffold, the enterprise kernel and the connectors | [Apache License 2.0](scaffolds/LICENSE) | `scaffolds/` |
 
 ## What you may do
 

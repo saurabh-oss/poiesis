@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+// Source Sans 3 and Source Code Pro, bundled: no request to a font CDN.
+import "@fontsource-variable/source-sans-3";
+import "@fontsource-variable/source-code-pro";
 import "./globals.css";
 
 export const metadata: Metadata = {

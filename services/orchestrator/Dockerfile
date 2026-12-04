@@ -15,11 +15,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && git config --system init.defaultBranch main \
     && git config --system safe.directory '*'
 
+# The build context is the repository root (see docker-compose.yml), so the image
+# carries the one copy of packs/ and scaffolds/ there is. .dockerignore at the root
+# lets nothing else into the context.
 WORKDIR /app
-COPY requirements.txt .
+COPY services/orchestrator/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app ./app
+COPY services/orchestrator/app ./app
 COPY packs ./packs
 COPY scaffolds ./scaffolds
 

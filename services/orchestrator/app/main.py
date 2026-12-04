@@ -65,7 +65,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Poiesis Orchestrator", version="0.2.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[o.strip() for o in settings().poiesis_cors_origins.split(",") if o.strip()],
     allow_methods=["*"],
     allow_headers=["*"],
 )

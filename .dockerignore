@@ -1,0 +1,11 @@
+# The only build that uses the repository root as its context is the orchestrator's
+# (services/orchestrator/Dockerfile). It needs four things; nothing else is sent to
+# the Docker daemon - not .env, not data/ or workspaces/, not .git.
+*
+!services/orchestrator/requirements.txt
+!services/orchestrator/app
+!packs
+!scaffolds
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache

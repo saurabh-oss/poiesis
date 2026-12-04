@@ -1,7 +1,10 @@
 # Agent contracts
 
-Ten agents: the eight a stakeholder meets on the home page, and two the foundation stage
-adds (`build.foundation: true`, as in `packs/mvp.yaml`). Each has one job, one system prompt
+Eleven agents: the eight a stakeholder meets on the home page, two the foundation stage
+adds (`build.foundation: true`, as in `packs/mvp.yaml`), and the Acceptance Tester the
+enterprise pack adds (`build.acceptance: true`). Two of them have a second job with its own
+prompt, listed as its own row below: the Analyst's requirements inventory and the Foundation
+Developer's domain stage. Each row has one job, one system prompt
 in `services/orchestrator/app/agents/prompts/`, and a typed JSON output whose shape is also a
 JSON Schema in `agents/schemas.py`. On the local profile the model's reply is decoded against
 that schema, so it cannot be malformed or miss a key. Changing behaviour means editing a

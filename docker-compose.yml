@@ -1,5 +1,11 @@
 name: poiesis
 
+# Every published port binds to POIESIS_BIND, 127.0.0.1 unless .env says otherwise.
+# Nothing here is authenticated beyond development passwords, and the orchestrator
+# holds the Docker socket, so the platform stays off the network until it sits behind
+# a reverse proxy with sign-in (docs/ARCHITECTURE.md, "Deliberately not built yet").
+# Containers still reach these ports through host.docker.internal.
+
 services:
   postgres:
     restart: unless-stopped
@@ -9,7 +15,7 @@ services:
       POSTGRES_PASSWORD: poiesis
       POSTGRES_DB: poiesis
     volumes: [ "./data/postgres:/var/lib/postgresql/data" ]
-    ports: [ "5432:5432" ]
+    ports: [ "${POIESIS_BIND:-127.0.0.1}:5432:5432" ]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U poiesis"]
       interval: 5s
@@ -18,7 +24,7 @@ services:
   redis:
     restart: unless-stopped
     image: redis:7-alpine
-    ports: [ "6379:6379" ]
+    ports: [ "${POIESIS_BIND:-127.0.0.1}:6379:6379" ]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -33,7 +39,7 @@ services:
       NEO4J_server_memory_heap_max__size: 2G
     volumes:
       - ./data/neo4j:/data
-    ports: [ "7474:7474", "7687:7687" ]
+    ports: [ "${POIESIS_BIND:-127.0.0.1}:7474:7474", "${POIESIS_BIND:-127.0.0.1}:7687:7687" ]
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:7474 >/dev/null || exit 1"]
       interval: 10s
@@ -43,7 +49,7 @@ services:
     restart: unless-stopped
     image: qdrant/qdrant:latest
     volumes: [ "./data/qdrant:/qdrant/storage" ]
-    ports: [ "6333:6333" ]
+    ports: [ "${POIESIS_BIND:-127.0.0.1}:6333:6333" ]
 
   minio:
     restart: unless-stopped
@@ -53,7 +59,7 @@ services:
       MINIO_ROOT_USER: poiesis
       MINIO_ROOT_PASSWORD: poiesisdev
     volumes: [ "./data/minio:/data" ]
-    ports: [ "9000:9000", "9001:9001" ]
+    ports: [ "${POIESIS_BIND:-127.0.0.1}:9000:9000", "${POIESIS_BIND:-127.0.0.1}:9001:9001" ]
 
   # ---- observability ---------------------------------------------------------
   # Traces: every stage, model call, sandbox run and deploy, as spans.
@@ -61,8 +67,8 @@ services:
     restart: unless-stopped
     image: jaegertracing/jaeger:2.4.0
     ports:
-      - "16686:16686"   # UI
-      - "4318:4318"     # OTLP HTTP, what the orchestrator exports to
+      - "${POIESIS_BIND:-127.0.0.1}:16686:16686"   # UI
+      - "${POIESIS_BIND:-127.0.0.1}:4318:4318"     # OTLP HTTP, what the orchestrator exports to
     environment:
       LOG_LEVEL: warn
 
@@ -74,7 +80,7 @@ services:
     volumes:
       - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./data/prometheus:/prometheus
-    ports: [ "9090:9090" ]
+    ports: [ "${POIESIS_BIND:-127.0.0.1}:9090:9090" ]
 
   grafana:
     restart: unless-stopped
@@ -89,12 +95,16 @@ services:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
       - ./data/grafana:/var/lib/grafana
-    ports: [ "3030:3000" ]
+    ports: [ "${POIESIS_BIND:-127.0.0.1}:3030:3000" ]
     depends_on: [ prometheus ]
 
   orchestrator:
     restart: unless-stopped
-    build: ./services/orchestrator
+    # Built from the repository root so the image copies packs/ and scaffolds/ from
+    # where they live; .dockerignore keeps everything else out of the context.
+    build:
+      context: .
+      dockerfile: services/orchestrator/Dockerfile
     env_file: .env
     environment:
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4318}
@@ -107,7 +117,7 @@ services:
       - ./packs:/app/packs:ro
       - ./scaffolds:/app/scaffolds:ro
       - /var/run/docker.sock:/var/run/docker.sock
-    ports: [ "8080:8080" ]
+    ports: [ "${POIESIS_BIND:-127.0.0.1}:8080:8080" ]
     command: uvicorn app.main:app --host 0.0.0.0 --port 8080
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8080/health >/dev/null || exit 1"]
@@ -131,4 +141,4 @@ services:
     environment:
       NEXT_PUBLIC_API_BASE: http://localhost:8080
     depends_on: [ orchestrator ]
-    ports: [ "3000:3000" ]
+    ports: [ "${POIESIS_BIND:-127.0.0.1}:3000:3000" ]

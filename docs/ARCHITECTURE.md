@@ -108,7 +108,8 @@ intake → discovery → vision → backlog → architecture → sprint → scaf
 
 `scaffold` renders a working skeleton without a model call; `foundation` (when the pack
 enables it, as `packs/mvp.yaml` does) then lays the whole data model from every story at once
-and generates the demonstration data through a checked `db/seed.py`, so every story that
+and generates the demonstration data from a checked spec (`db/seed_spec.json`, expanded by
+`workspace/seedspec.py` into a section of `db/init.sql` the platform owns), so every story that
 follows builds a screen over tables that exist, hold believable rows, and are already served
 by the generic data API. A rework round returns to `build`, never to `foundation`.
 
@@ -218,7 +219,9 @@ checked against an inventory of the brief's requirements ([CHECKS.md](CHECKS.md#
   decision (compose project `poiesis-run-<id>`, a port from 8100-8199, bound to 127.0.0.1) and
   a proven-working app is a ship blocker, but nothing is reachable from other machines or
   authenticated (Phase 5), and there is no remote hosting.
-- Authentication on the orchestrator API and the control room. Local first; put it behind
-  a reverse proxy with SSO before exposing it beyond one machine.
+- Authentication on the orchestrator API and the control room. Local first: every platform
+  port binds to 127.0.0.1 (`POIESIS_BIND`) and the API answers browsers only from the
+  control room's origin (`POIESIS_CORS_ORIGINS`). Put it behind a reverse proxy with SSO
+  before exposing it beyond one machine. The two WebSockets do not check the origin yet.
 - Object storage for artifacts. MinIO is in the compose file and unused; artifacts are JSON
   columns in Postgres, which is the right answer until something binary needs storing.
